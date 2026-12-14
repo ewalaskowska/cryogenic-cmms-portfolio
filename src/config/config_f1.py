@@ -39,7 +39,7 @@ F1_H1_NOISE = 0.05                   # relative noise of H1 (assumption)
 # variation (CV) of the damage at the end of life: gamma = 1 / CV**2,
 # lambda = gamma / L. Derivation: appendix, section F1.
 # Damage is measured in mm/s above the healthy level, so H1 = healthy + X.
-# CV value is chosen arbitrarily to give a reasonable warning time (time from H1 = alert to failure).
+# CV value is chosen arbitrarily: it sets the scatter of the damage path around its expected value.
 F1_L = F1_H1_FAIL - F1_H1_HEALTHY       # failure level L of the damage (5.6)
 F1_END_OF_LIFE_CV = 0.10                # CV of the damage at T_F (assumption; test 0.05, 0.20)
 F1_GAMMA = 1 / F1_END_OF_LIFE_CV ** 2   # shape parameter gamma (100 for CV = 0.10)
@@ -57,10 +57,12 @@ F1_CORRECTIVE_REPAIR_H = 20
 
 # Degradation level at the alert, relative to L: u = (alert - healthy) / L (0.536)
 alert_degradation_level = (F1_H1_ALERT - F1_H1_HEALTHY) / F1_L
+# Expected RUL at the alert divided by T_F - fraction of the life remaining at the alert 
+relative_rul_at_alert = 1 - alert_degradation_level ** (1 / degradation_exponent)
 
 
 if __name__ == "__main__":
-    warning_share = 1 - alert_degradation_level ** (1 / degradation_exponent)
     print(f"F1 Weibull alpha: {F1_WEIBULL_ALPHA_H:.0f} h, L10: {F1_L10_H:.0f} h")
     print(f"F1 failure level L: {F1_L:.2f}, gamma: {F1_GAMMA:.0f}, lambda: {F1_LAMBDA:.2f}")
-    print(f"F1 degradation exponent: {degradation_exponent}, warning = {warning_share:.1%} of life")
+    print(f"F1 degradation exponent: {degradation_exponent}, "
+          f"relative RUL at the alert = {relative_rul_at_alert:.3f}")
