@@ -3,11 +3,11 @@ import numpy as np
 
 from config import config_common as C
 
-_NAMES = ["train", "validation", "test"]
+_NAMES = ["train", "validation", "test", "history"]   # "history": the history of C1 and C2 for the CMMS (generate_history.py)
 
 
 def get_rng(name):
-    """Random number generator of the data set 'train', 'validation' or 'test'.
+    """Random number generator of the data set 'train', 'validation', 'test' or 'history'.
 
     The streams are independent of each other (SeedSequence.spawn), and the same
     RANDOM_SEED always gives the same stream.

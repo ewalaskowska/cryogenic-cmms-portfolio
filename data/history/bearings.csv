@@ -1,0 +1,4 @@
+compressor,bearing_id,installed_time,installed_datetime,removed_time,removed_datetime,age_h,ended_by,H1_at_end
+C1,1,0.0,2014-01-01 00:00,78446.0,2022-12-13 14:00,78446,planned,5.1141924325446375
+C1,2,78454.0,2022-12-13 22:00,,,26666,censored,1.6410043056266483
+C2,1,0.0,2014-01-01 00:00,,,105120,censored,1.3933928849968553

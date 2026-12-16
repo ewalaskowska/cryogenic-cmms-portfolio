@@ -1,0 +1,3 @@
+compressor,strategy,n_bearings,n_corrective,n_planned,n_service,n_alerts,n_quench,total_downtime_h,availability,monitoring_cost,total_cost
+C1,CBM,2,0,1,11,1,0,8,0.999924,12000,41083.0
+C2,CBM,1,0,0,11,0,0,0,1.0,12000,25750

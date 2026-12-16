@@ -25,8 +25,8 @@ VALUES (1, '2026-01-01 08:00:00', 4, 'H1', 1.8),
        (3, '2026-01-03 08:00:00', 4, 'H1', 2.6);
 
 -- work_orders: 1 zlecenie CM dla C1 z kodem F1
-INSERT INTO work_orders (wo_id, asset_id, failure_code_id, wo_type, origin, status, created_at, planned_at, closed_at, duration_h, cost, scenario)
-VALUES (1, 4, 'F1', 'CM', 'failure', 'closed', '2026-01-04 06:00:00', '2026-01-04 08:00:00', '2026-01-04 16:00:00', 8.0, 1200.0, 'S0');
+INSERT INTO work_orders (wo_id, asset_id, failure_code_id, wo_type, maintenance_activity, origin, status, created_at, planned_at, closed_at, work_h, cost)
+VALUES (1, 4, 'F1', 'CM', 'corrective', 'failure', 'closed', '2026-01-04 06:00:00', '2026-01-04 08:00:00', '2026-01-04 16:00:00', 8.0, 1200.0);
 
 -- 2. BŁĘDNE DANE (każde ma dać błąd, to jest cel testu)
 -- a) zły level                   -> CHECK
@@ -47,12 +47,12 @@ INSERT INTO sensor_readings (reading_id, ts, asset_id, indicator_id, value)
 VALUES (4, '2026-01-01 08:00:00', 999, 'H1', 1.8);
 
 -- e) work order z wo_type = 'XX' -> CHECK
-INSERT INTO work_orders (wo_id, asset_id, failure_code_id, wo_type, origin, status, created_at, planned_at, closed_at, duration_h, cost, scenario)
-VALUES (2, 4, 'F1', 'XX', 'failure', 'closed', '2026-01-04 06:00:00', '2026-01-04 08:00:00', '2026-01-04 16:00:00', 8.0, 1200.0, 'S0');
+INSERT INTO work_orders (wo_id, asset_id, failure_code_id, wo_type, maintenance_activity, origin, status, created_at, planned_at, closed_at, work_h, cost)
+VALUES (2, 4, 'F1', 'XX', 'corrective', 'failure', 'closed', '2026-01-04 06:00:00', '2026-01-04 08:00:00', '2026-01-04 16:00:00', 8.0, 1200.0);
 
 -- f) work order bez created_at   -> NOT NULL
-INSERT INTO work_orders (wo_id, asset_id, failure_code_id, wo_type, origin, status, created_at, planned_at, closed_at, duration_h, cost, scenario)
-VALUES (3, 4, 'F1', 'CM', 'failure', 'closed', NULL, '2026-01-04 08:00:00', '2026-01-04 16:00:00', 8.0, 1200.0, 'S0');
+INSERT INTO work_orders (wo_id, asset_id, failure_code_id, wo_type, maintenance_activity, origin, status, created_at, planned_at, closed_at, work_h, cost)
+VALUES (3, 4, 'F1', 'CM', 'corrective', 'failure', 'closed', NULL, '2026-01-04 08:00:00', '2026-01-04 16:00:00', 8.0, 1200.0);
 
 
 /*

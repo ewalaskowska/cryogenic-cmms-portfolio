@@ -1,0 +1,5 @@
+strategy,mean_cost,se_cost,mean_bearings,mean_corrective,mean_planned,mean_service,mean_quench,mean_downtime_h,mean_availability
+CM,97371.0,5182.0,1.75,0.75,0.0,0.0,0.53,77.0,0.99927
+PM1,59422.0,3709.0,1.35,0.35,0.0,10.97,0.24,36.0,0.99966
+PM2,93396.0,4561.0,3.3,0.52,1.78,0.0,0.37,55.0,0.99948
+CBM,39779.0,1723.0,1.37,0.07,0.29,10.97,0.06,10.0,0.9999

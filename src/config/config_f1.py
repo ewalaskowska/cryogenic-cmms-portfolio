@@ -61,6 +61,51 @@ alert_degradation_level = (F1_H1_ALERT - F1_H1_HEALTHY) / F1_L
 relative_rul_at_alert = 1 - alert_degradation_level ** (1 / degradation_exponent)
 
 
+# =============================================================================================
+# Maintenance strategies and their costs (bearing F1, one compressor)
+# All values are assumptions for a synthetic system, in cost units and hours.
+# Strategies and reasoning: docs/appendix_b_degradation_modelling.pdf, section on maintenance.
+# =============================================================================================
+
+# --- Planned work -----------------------------------------------------------------------
+# The yearly service (PM1, CBM) and the planned replacement at a fixed age (PM2) are scheduled in
+# a planned shutdown: no downtime, no loss of production. The replacement after a CBM alert is not
+# (it follows the H1 readings), so the compressor stops for its duration.
+F1_BEARING_COST = 5_000                  # new bearing (set of bearings of the screw rotors)
+F1_PLANNED_RATE_PER_H = 1_000            # labour rate of a planned replacement
+F1_PLANNED_REPLACEMENT_H = 8             # duration of a planned replacement
+F1_SERVICE_RATE_PER_H = 250              # labour rate of the yearly service (easier work)
+F1_SERVICE_H = 5                         # duration of one yearly service of one compressor
+F1_MONITORING_COST_PER_YEAR = 1_000      # vibration monitoring of one compressor (CBM)
+
+# --- Corrective event: waiting time W for the crew, then the repair work R -------------
+# Fast crew (30 %): arrives and finishes the repair within 72 h, so there is no quench.
+# W is uniform between 0 and (72 h - R). Slow crew (70 %): arrives later (W between
+# 72 and 168 h), so the downtime is always longer than 72 h; it is cheaper per hour.
+F1_CREW_FAST_PROBABILITY = 0.3
+F1_CREW_FAST_RATE_PER_H = 4_000
+F1_CREW_SLOW_WAIT_H = (72, 168)
+F1_CREW_SLOW_RATE_PER_H = 2_000
+F1_REPAIR_WORK_MEAN_H = 10               # hours of real work, lognormal
+F1_REPAIR_WORK_SIGMA = 1.0               # standard deviation of the logarithm (assumption)
+F1_DOWNTIME_COST_PER_DAY = 7_000         # lost production per day of plant downtime
+F1_QUENCH_LIMIT_H = 72                   # the plant survives 3 days without the compressor
+F1_QUENCH_PENALTY = 100_000              # one-off cost if the downtime is longer (quench, restart)
+
+# --- Preventive strategies --------------------------------------------------------------
+# Yearly service (PM1, CBM): age multiplier, the effective age added by one hour of operation
+# (1 = bearing without service, degradation as in F1). First element: first year after the
+# installation of the bearing (the first service is at its end), second element: second year,
+# third element: from the third year on. 10/14 and 7/14 mean 30 % and 50 % slower ageing.
+F1_AGE_MULTIPLIER_WITH_SERVICE = (1, 10 / 14, 7 / 14)   # first year, second year, later years
+F1_SERVICE_INTERVAL_H = 8_760                           # one service per year
+F1_PM2_REPLACEMENT_AGE_H = 0.4 * F1_MEAN_LIFE_H         # 40 % of the assumed mean life (40 000 h)
+
+# --- Condition-based strategy (CBM) -----------------------------------------------------
+# Alert on the monthly mean of H1: F1_H1_ALERT (above). Lead time from the alert to the
+# replacement: F1_LEAD_TIME_H (above).
+
+
 if __name__ == "__main__":
     print(f"F1 Weibull alpha: {F1_WEIBULL_ALPHA_H:.0f} h, L10: {F1_L10_H:.0f} h")
     print(f"F1 failure level L: {F1_L:.2f}, gamma: {F1_GAMMA:.0f}, lambda: {F1_LAMBDA:.2f}")
