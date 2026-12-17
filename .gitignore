@@ -3,4 +3,4 @@ data/*.db
 __pycache__/
 data/train/*.csv
 *_files/
-data/history/H1_hourly.csv
+data/history/sensor_readings.csv

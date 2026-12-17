@@ -96,12 +96,13 @@ CREATE TABLE work_orders (
     wait_h               REAL,                  -- asset stopped, waiting for the crew
     work_h               REAL,                  -- work time
     downtime_h           REAL,                  -- stop of the asset (0 for work in a planned shutdown)
-    crew                 TEXT CHECK (crew IN ('fast','slow','planned')),
+    crew                 TEXT CHECK (crew IN ('fast','slow','workshop','planned')),
     quench               INTEGER CHECK (quench IN (0, 1)),
     cost_part            REAL,
     cost_labour          REAL,
     cost_downtime        REAL,
     cost_quench          REAL,
+    cost_helium          REAL,                  -- helium lost (F2: leak of the removed seal)
     cost                 REAL                   -- total cost of the work order
 );
 
