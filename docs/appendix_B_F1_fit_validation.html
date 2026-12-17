@@ -85,5 +85,49 @@ ol{margin:2px 0 4px;padding-left:16px} li{margin:1px 0}
 
 
 
+
+<h2 class="br">F1 Remaining useful life at the alert</h2>
+<p>At the alert the CBM strategy orders a bearing and plans a shutdown. The remaining useful life (RUL) says how much time is left for this, as a distribution and not as one number. Code: <code>f1_bearing/rul.py</code>; results in <code>data/fit/f1_rul.csv</code> (one row per test bearing). All parameters come from the fit on the training data.</p>
+
+<h3>Alert time and evidence</h3>
+<p>The alert time \(t_a\) is the end of the first month whose mean of H1 is at or above 4.5 mm/s; at \(t_a\) the bearing is still running and its failure time \(T_F\) is unknown. The evidence is the damage \(x_k=\bar H_{1,k}-\hat h_0\) in the last six months up to the alert, placed at the middle of each month \(t_k\). Earlier months carry almost no information, because their damage is below the noise of the monthly mean.</p>
+
+<h3>Bayes' theorem for the failure time</h3>
+<p>Two sources of knowledge about the same bearing are combined. The Weibull life describes the whole population of bearings; the gamma process describes how the observed path of this bearing would look for a given failure time. For each candidate failure time \(T_x\) on a grid after the alert (4 000 points from \(t_a\) to \(1.5\,t_a\)):</p>
+<div class="eq">\(\displaystyle P(T_F=T_x\mid \text{data})\ \propto\ \underbrace{P(\text{data}\mid T_F=T_x)}_{\text{gamma process: this bearing}}\ \cdot\ \underbrace{f(T_x)}_{\text{Weibull: population}},\qquad T_x>t_a .\)</div>
+<p><b>Likelihood.</b> If the bearing fails at \(T_x\), month \(k\) lies at the relative age \(r_k=t_k/T_x\), and by the independent increments of the gamma process</p>
+<div class="eq">\(\displaystyle P(\text{data}\mid T_F=T_x)=g\big(x_1;\ \hat\gamma\,r_1^{\hat p},\ \hat\lambda\big)\ \prod_{k=1}^{5} g\big(x_{k+1}-x_k;\ \hat\gamma\,[\,r_{k+1}^{\hat p}-r_k^{\hat p}\,],\ \hat\lambda\big),\)</div>
+<p>where \(g(\,\cdot\,;\text{shape},\text{rate})\) is the gamma density. It answers the question: if this bearing failed at \(T_x\), how probable would the observed vibration path be? A candidate too far ahead predicts tiny increments where large ones are observed; a candidate too close predicts large increments where smaller ones are observed; both get a low likelihood. Values that are not above zero are noise and are left out, as in the fit.</p>
+<p><b>Prior.</b> \(f(T_x)\) is the fitted Weibull density: how common such a life is among all bearings. The condition that the bearing has survived to the alert is the grid itself (\(f=0\) for \(T_x\le t_a\)); dividing by the reliability \(R(t_a)\) is a constant that disappears in the normalisation. Over the narrow window after the alert the Weibull density changes little, so the path decides; the Weibull matters when the evidence is weak.</p>
+<p><b>Posterior and RUL.</b> The products are normalised to sum to one, which gives the distribution of the failure time of this bearing given what has been observed. Since \(\mathrm{RUL}=T_F-t_a\), the same distribution on an axis shifted to start at the alert is the distribution of the RUL. From its cumulative distribution: the median, the 80 % interval (10th to 90th percentile) and the probability of a failure within the lead time, \(P(\mathrm{RUL}<336\ \mathrm{h})\), which turns the alert into a decision with a quantified risk.</p>
+
+<h3>Theoretical model RUL (reference)</h3>
+<p>The reference uses only the age at the alert and assumes that the bearing follows the mean degradation path \(E[X]=L\,(t/T_F)^{p}\). The alert at \(X=3.0\) mm/s is then reached at \(t_a=T_F\,(3.0/\hat L)^{1/\hat p}\approx 0.956\,T_F\), so the RUL is a fixed fraction \(c\approx 4.4\,\%\) of the life, or \(\mathrm{RUL}=t_a\,c/(1-c)\approx 4.6\,\%\) of the age at the alert. It ignores how fast the damage of this particular bearing grows.</p>
+
+<h3>Results on the test data</h3>
+<p>500 new bearings from the independent <i>test</i> stream, run to failure, so the true RUL is known. 471 of them give an alert before the failure (true RUL from 14 h to 24 758 h, median 3 384 h).</p>
+<div class="cols" style="break-inside:avoid"><div>
+<table>
+<tr><th></th><th class="n">Bayes observed RUL</th><th class="n">Theoretical model RUL</th></tr>
+<tr><td>Mean absolute error</td><td class="n">534 h</td><td class="n">952 h</td></tr>
+<tr><td>Typical error relative to the true RUL (median)</td><td class="n">12.0 %</td><td class="n">28.5 %</td></tr>
+<tr><td>Coverage of the 80 % interval</td><td class="n">91.1 %</td><td class="n">–</td></tr>
+<tr><td>Failure within the lead time: predicted (mean)</td><td class="n">4.0 %</td><td class="n">–</td></tr>
+<tr><td>Failure within the lead time: observed</td><td class="n">2.8 %</td><td class="n">2.8 %</td></tr>
+</table></div><div>
+<table>
+<tr><th>Months of evidence</th><th class="n">3</th><th class="n">6</th><th class="n">12</th><th class="n">24</th></tr>
+<tr><td>Typical relative error</td><td class="n">11.8 %</td><td class="n">12.0 %</td><td class="n">12.3 %</td><td class="n">13.3 %</td></tr>
+<tr><td>Coverage of the 80 % interval</td><td class="n">90.2 %</td><td class="n">91.1 %</td><td class="n">90.2 %</td><td class="n">85.1 %</td></tr>
+</table></div></div>
+<div class="fig"><img src="../data/fit/f1_rul.png" style="width:58%"><div class="cap">Figure: left, predicted against true RUL for the test bearings (Bayes observed RUL with its 80 % interval, theoretical model RUL); right, the distribution of the RUL of one test bearing with the true RUL, the theoretical model RUL and the lead time.</div></div>
+<h3>Interpretation</h3>
+<ol>
+<li><b>The observed path halves the error.</b> Using the path of the bearing instead of the mean path reduces the typical error from 28.5 % to 12 % of the true RUL. A bearing whose damage grows fast is ageing fast and gets a short RUL, and the other way round.</li>
+<li><b>The intervals are conservative.</b> The 80 % interval contains the true RUL in 91 % of the bearings, and the risk of a failure within the lead time is overestimated (4.0 % against 2.8 %). For maintenance this is the safe side. The cause was not investigated in this project; likely candidates are the effective \(\hat\gamma\) of the monthly means and the treatment of the increments of monthly means as independent. A calibration of the interval width on the validation data would be the next step.</li>
+<li><b>The result does not depend on the length of the evidence.</b> Three to twelve months give the same quality; the information is in the last months before the alert.</li>
+<li><b>29 bearings (5.8 %) give no warning.</b> They fail in the same month in which the monthly mean first reaches the alert. Their lives are short (median 10 218 h against 87 166 h for all test bearings): the warning of about 4.4 % of the life is then shorter than one month, and the monthly mean reacts too late. A shorter averaging window or an alert on the trend would help these bearings.</li>
+</ol>
+
 <script>renderMathInElement(document.body,{delimiters:[{left:"\\(",right:"\\)",display:false}]});</script>
 </body></html>
