@@ -1,0 +1,7 @@
+check,validation,fitted model,assumed model
+life L10 (h),30728,22204,24711
+life median (h),88120,80189,86760
+life mean (h),103205,93197,100000
+"coverage of the 90 % interval, r 0.85-0.90",3532,0.868,0.946
+"coverage of the 90 % interval, r 0.90-0.95",3532,0.892,0.956
+"coverage of the 90 % interval, r 0.95-1.00",3800,0.976,0.994

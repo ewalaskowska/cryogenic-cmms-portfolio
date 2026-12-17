@@ -1,0 +1,9 @@
+parameter,assumed,estimated,ci90
+Weibull shape beta,1.5,1.4670375977777856,1.384 .. 1.560
+Weibull scale alpha (h),110773.21674324725,102946.83002075812,"97,620 .. 108,217"
+healthy level h0 (mm/s),1.5,1.500025910931174,
+relative noise of H1,0.05,0.04994823748393015,
+degradation exponent b,14,13.813346746637004,
+gamma (shape),99.99999999999999,156.6183673857825,
+lambda (rate),17.857142857142854,27.957153510159294,
+failure level L = gamma / lambda (mm/s),5.6,5.602085610356193,
