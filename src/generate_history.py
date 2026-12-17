@@ -4,6 +4,7 @@ Each failure mode has its own history function, below in FAILURE_MODES:
     F1 (bearing)     the strategy with the lowest mean cost in the strategy comparison
                      (data/strategy_comparison.csv, from f1_bearing/strategy_optimization.py)
     F2 (shaft seal)  replacement at a fixed age or after a failure (PM)
+    F5 (oil cooler)  cleaning once a year and after a failure (PM)
 Each failure mode and compressor gets its own random stream, independent of the train,
 validation and test sets ("history" in rng.py). Adding a failure mode does not change the
 history of the modes already listed.
@@ -13,7 +14,7 @@ Writes to data/history/, one file per kind of record, for all failure modes toge
     installations.csv         one row per installed item (bearing, seal, ...)
     maintenance_reports.csv   one row per work order
     alerts.csv                one row per alert raised from a health indicator (F1: CBM)
-    sensor_readings.csv       the health indicators (H1 hourly, H3 daily), empty during downtime
+    sensor_readings.csv       the health indicators (H1, H4, H5 hourly, H3 daily), empty during downtime
     history_summary.csv       one row per failure mode and compressor: work orders, downtime, cost
 Every moment (*_time, hours since the start of the system lifetime) also gets its calendar date
 (*_datetime), counted from START_DATE in config_common.py.
@@ -30,6 +31,8 @@ from f1_bearing.maintenance_policy import STRATEGIES as F1_STRATEGIES
 from f1_bearing.degradation_generator import one_cycle
 from f2_seal.maintenance_policy import pm_strategy as f2_pm_strategy
 from f2_seal.degradation_generator import draw_seal_life
+from f5_cooler.maintenance_policy import pm_strategy as f5_pm_strategy
+from f5_cooler.degradation_generator import draw_cycle_time
 from maintenance_reports import INSTALLATION_TEMPLATE, REPORT_TEMPLATE, ALERT_TEMPLATE
 from rng import get_rng
 
@@ -61,11 +64,19 @@ def f2_history(rng):
     return f2_pm_strategy(life_h, rng)
 
 
-# failure mode: (history function, name of the strategy, health indicator, hours between readings)
+def f5_history(rng):
+    """F5: one realization of the cleaning policy of the oil cooler, from a clean cooler."""
+    cycle_time_h = draw_cycle_time(rng)
+    return f5_pm_strategy(cycle_time_h, rng)
+
+
+# failure mode: (history function, name of the strategy, health indicator, hours between readings);
+# the indicator is None if the realization gives a dictionary of indicators (F5: H4 and H5)
 # New failure modes are added at the end, so that the random streams of the others stay the same.
 FAILURE_MODES = {
     "F1": (f1_history, chosen_f1_strategy, "H1", 1),
     "F2": (f2_history, lambda: "PM", "H3", F2.F2_H3_STEP_H),
+    "F5": (f5_history, lambda: "PM", None, 1),
 }
 
 
@@ -126,15 +137,19 @@ if __name__ == "__main__":
             reports += with_keys_and_dates(realization["maintenance_reports"], compressor, failure_mode)
             alerts += with_keys_and_dates(realization["alerts"], compressor, failure_mode)
 
-            # readings of the health indicator; NaN (no reading, e.g. downtime) is written as an empty cell
-            for i, value in enumerate(realization["HI"]):
-                hour = i * step_h
-                if np.isnan(value):
-                    value = None
-                else:
-                    value = round(float(value), 4)
-                readings.append({"compressor": compressor, "indicator_id": indicator_id, "hour": hour,
-                                 "datetime": to_datetime(hour), "value": value})
+            # readings of the health indicators; NaN (no reading, e.g. downtime) is written as an empty cell
+            indicators = realization["HI"]
+            if not isinstance(indicators, dict):
+                indicators = {indicator_id: indicators}
+            for indicator, values in indicators.items():
+                for i, value in enumerate(values):
+                    hour = i * step_h
+                    if np.isnan(value):
+                        value = None
+                    else:
+                        value = round(float(value), 4)
+                    readings.append({"compressor": compressor, "indicator_id": indicator, "hour": hour,
+                                     "datetime": to_datetime(hour), "value": value})
 
             summary.append({
                 "compressor": compressor,

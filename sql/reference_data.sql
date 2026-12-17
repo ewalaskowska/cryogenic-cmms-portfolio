@@ -66,9 +66,9 @@ INSERT INTO engineering_assets (eng_code, name, level) VALUES
   ('V4',  'Control valve 4',                 'component');
 
 -- ---------------------------------------------------------------------
--- 0.3 failure_codes: the failure modes in the data (F1, F2, F5, F7), from the FMECA
--- in docs/failure_analysis.pdf. F3, F4 and F6 are not critical or not observable
--- (Appendix A, section 1) and have no data, so they are not listed.
+-- 0.3 failure_codes: the failure modes in the data (F1, F2, F5), from the FMECA
+-- in docs/failure_analysis.pdf. F3 and F6 are not critical (Appendix A, section 1);
+-- F4 and F7 are critical but not simulated in this project, so none of them is listed.
 --
 -- Allowed values (CHECK constraints in the schema):
 --   severity_class   : 'I', 'II', 'III', 'IV'
@@ -79,13 +79,12 @@ INSERT INTO engineering_assets (eng_code, name, level) VALUES
 INSERT INTO failure_codes (failure_code_id, failure_mode, failure_mechanism, maintenance_action, severity_class, occurrence_level, degradation_trend) VALUES
   ('F1', 'High vibration, bearing seizure',                    'Bearing wear and damage',                                   'Renew bearing',                                     'II',  'B', 'gradual non-linear'),
   ('F2', 'External helium / oil leakage at shaft',             'Shaft seal wear',                                           'Renew seal',                                        'III', 'C', 'unknown'),
-  ('F5', 'High discharge temperature',                         'Oil cooler fouling',                                        'Clean cooler',                                      'III', 'C', 'gradual linear'),
-  ('F7', 'Oil carry-over into the cold box',                   'Saturation of coalescing filters and adsorber with oil',    'Replace filter elements, regenerate or replace adsorber', 'II', 'B', 'gradual linear');
+  ('F5', 'High discharge temperature',                         'Oil cooler fouling',                                        'Clean cooler',                                      'III', 'C', 'gradual linear');
 
 -- ---------------------------------------------------------------------
--- 0.4 health_indicators: the indicators selected in docs/failure_analysis.pdf.
--- H2 (motor current) and H7 (oil content downstream of OR1) were rejected there,
--- so they are not listed. Inserted after 0.3 (they reference a failure code).
+-- 0.4 health_indicators: the indicators selected in docs/failure_analysis.pdf for the
+-- simulated failure modes. H2 (motor current) was rejected there; H6 and H7 belong to F7,
+-- which is not simulated, so they are not listed. Inserted after 0.3 (they reference a failure code).
 --
 -- indicator_type: 'measured' or 'derived'
 -- ---------------------------------------------------------------------
@@ -93,5 +92,4 @@ INSERT INTO health_indicators (indicator_id, name, unit, indicator_type, failure
   ('H1', 'Vibration RMS',                                        'mm/s',        'measured', 'F1'),
   ('H3', 'Helium inventory loss rate',                           'kg/day',      'derived',  'F2'),
   ('H4', 'Discharge temperature at constant load',               'degC',        'measured', 'F5'),
-  ('H5', 'Oil cooler approach',                                  'K',           'derived',  'F5'),
-  ('H6', 'Pressure drop across oil removal, corrected for flow', 'mbar/(g/s)',  'derived',  'F7');
+  ('H5', 'Oil cooler approach',                                  'K',           'derived',  'F5');

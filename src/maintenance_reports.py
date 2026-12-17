@@ -59,7 +59,8 @@ ALERT_TEMPLATE = {
 # The lists and the indicator array are made new in each strategy (None here), so that two
 # realizations never share the same list.
 REALIZATION_TEMPLATE = {
-    "HI": None,                     # health indicator of the compressor (H1 hourly, H3 daily, ...), NaN during downtime
+    "HI": None,                     # health indicator of the compressor (H1 hourly, H3 daily, ...), NaN during downtime;
+                                    # a dictionary {indicator: array} if the failure mode has several (F5: H4, H5)
     "installations": None,          # list of installation dictionaries
     "maintenance_reports": None,    # list of report dictionaries
     "alerts": None,                 # list of alert dictionaries, empty for CM, PM1, PM2
@@ -231,7 +232,11 @@ def make_report(report_id, item_id, maintenance_activity, requested_time, work_s
     return report
 
 
-# --- Realization ----------------------------------------------------------------------------
+# --- Realization ---
+# Maintenance activities of all failure modes, grouped for the counts of a realization
+CORRECTIVE_ACTIVITIES = {"corrective", "corrective_cleaning"}      # after a failure
+PLANNED_REPLACEMENT_ACTIVITIES = {"planned_replacement"}           # renewal before a failure
+SERVICE_ACTIVITIES = {"service", "cleaning"}                        # periodic work that does not renew the item-------------------------------------------------------------------------
 
 def realization_summary(HI_compressor, installations, maintenance_reports, alerts, monitoring_cost):
     """One realization: the records of the compressor over the system lifetime and the numbers
@@ -246,11 +251,11 @@ def realization_summary(HI_compressor, installations, maintenance_reports, alert
     for report in maintenance_reports:
         total_downtime_h = total_downtime_h + report["downtime_h"]
         total_cost = total_cost + report["cost_total"]
-        if report["maintenance_activity"] == "corrective":
+        if report["maintenance_activity"] in CORRECTIVE_ACTIVITIES:
             n_corrective = n_corrective + 1
-        if report["maintenance_activity"] == "planned_replacement":
+        if report["maintenance_activity"] in PLANNED_REPLACEMENT_ACTIVITIES:
             n_planned = n_planned + 1
-        if report["maintenance_activity"] == "service":
+        if report["maintenance_activity"] in SERVICE_ACTIVITIES:
             n_service = n_service + 1
         if report["quench"]:
             n_quench = n_quench + 1
