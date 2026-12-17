@@ -103,9 +103,13 @@ def pm_strategy(cycle_time_h, rng):
 
     # the cooler itself is never replaced: one installed item for the whole system lifetime
     hours = np.arange(C.SYSTEM_LIFETIME_H + 1)
-    H5 = np.where(np.isnan(deposit), np.nan, observe_H5(rng, np.nan_to_num(deposit)))
+    H5 = np.where(np.isnan(deposit), np.nan, observe_H5(rng, np.nan_to_num(deposit), hours))
     H4 = np.where(np.isnan(deposit), np.nan, observe_H4(rng, np.nan_to_num(deposit), hours))
     installations = [installation_record(1, 0.0, None, C.SYSTEM_LIFETIME_H, "censored", float(H5[~np.isnan(H5)][-1]))]
 
     # no monitoring decisions in F5 (the indicators are for anomaly detection): no alerts, no monitoring cost
-    return realization_summary({"H4": H4, "H5": H5}, installations, maintenance_reports, [], 0)
+    realization = realization_summary({"H4": H4, "H5": H5}, installations, maintenance_reports, [], 0)
+    # the true deposit in each hour: known only in the simulation, used to judge the alarms of the
+    # anomaly detection (f5_cooler/anomaly_detection.py); not written to the CMMS
+    realization["deposit"] = deposit
+    return realization

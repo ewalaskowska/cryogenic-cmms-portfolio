@@ -1,0 +1,6 @@
+method,lambda,L,limit,trips_detected,median_warning_days,p10_warning_days,false_alarms_per_year
+H4 threshold,,,94.25,0.998,136.0,45.0,0.162
+H4 without season,,,93.0,1.0,121.0,60.0,0.134
+H5 threshold,,,11.6,1.0,121.0,59.0,0.137
+H5 EWMA,,,,,,,
+H5 deviation EWMA,0.1,6.25,0.438,1.0,232.0,117.0,0.153

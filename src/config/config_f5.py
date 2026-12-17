@@ -49,3 +49,15 @@ F5_H4_FAIL = 100.0
 F5_H4_SEASON_AMPLITUDE = 5.0
 F5_H4_SEASON_PEAK_DAY = 196              # day of the year of the maximum (15 July)
 F5_H4_NOISE = 0.5
+# Day-to-day variation of the process (load of the compressor, flow and temperature of the cooling
+# water): one value per day, the same for all hours of that day, on top of the sensor noise above.
+F5_H5_PROCESS_DAILY = 0.3                # K
+F5_H4_PROCESS_DAILY = 0.5                # degC
+
+# --- Anomaly detection (f5_cooler/anomaly_detection.py) -------------------------------------
+# A cooler really needs cleaning from the deposit F5_D_TRUE on: an alarm in a cycle in which the
+# deposit stays below it is a false alarm. The alarm limits are tuned on the training data for
+# the longest warning before a trip with at most F5_MAX_FALSE_ALARMS_PER_LIFETIME per compressor
+# over the system lifetime (an alarm stops the compressor for an extra cleaning).
+F5_D_TRUE = 0.7
+F5_MAX_FALSE_ALARMS_PER_LIFETIME = 2
