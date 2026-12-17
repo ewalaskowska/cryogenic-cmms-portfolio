@@ -7,7 +7,7 @@ N_VALIDATION new bearings from the "validation" random stream, never used in the
    (and the assumed model, as a reference), and the two distribution functions on one plot.
 2. Degradation path (gamma process): for bands of relative age r = t / T_F, the share of the
    observed damage values (monthly mean of H1 - h0) inside the 90 % interval predicted by the
-   model, Gamma(gamma * r**b, lambda). A model that describes the scatter of the paths well gives
+   model, Gamma(gamma * r**p, lambda). A model that describes the scatter of the paths well gives
    about 90 %; too narrow predicted intervals give less.
 
 Run from the src folder:  python -m f1_bearing.validate_model
@@ -62,22 +62,22 @@ def life_quantiles(beta, alpha):
 def damage_by_relative_age(bearings, h0):
     """Observed damage (monthly mean of H1 - h0) and the relative age of each monthly value."""
     damage, relative_age = [], []
-    for b in bearings:
-        T = b["failure_h"]
-        n = b["monthly"].size
+    for bearing in bearings:
+        T = bearing["failure_h"]
+        n = bearing["monthly"].size
         month_starts = np.arange(n) * MONTH_H
         month_ends = np.minimum(month_starts + MONTH_H, T)
         relative_age += list((month_starts + month_ends) / 2 / T)
-        damage += list(b["monthly"] - h0)
+        damage += list(bearing["monthly"] - h0)
     return np.array(damage), np.array(relative_age)
 
 
-def coverage(damage, relative_age, b, gamma_, lambda_, low, high):
+def coverage(damage, relative_age, p, gamma_, lambda_, low, high):
     """Share of the observed damage in the relative age band [low, high) that lies inside the 90 %
-    interval of the model Gamma(gamma * r**b, lambda) at its own relative age."""
+    interval of the model Gamma(gamma * r**p, lambda) at its own relative age."""
     in_band = (relative_age >= low) & (relative_age < high)
     r = relative_age[in_band]
-    shape = gamma_ * r ** b
+    shape = gamma_ * r ** p
     lower = stats.gamma.ppf(0.05, shape, scale=1 / lambda_)
     upper = stats.gamma.ppf(0.95, shape, scale=1 / lambda_)
     inside = (damage[in_band] >= lower) & (damage[in_band] <= upper)
@@ -87,11 +87,11 @@ def coverage(damage, relative_age, b, gamma_, lambda_, low, high):
 if __name__ == "__main__":
     fit = read_fit()
     beta, alpha = fit["Weibull shape beta"], fit["Weibull scale alpha (h)"]
-    h0, b = fit["healthy level h0 (mm/s)"], fit["degradation exponent b"]
+    h0, p = fit["healthy level h0 (mm/s)"], fit["degradation exponent p"]
     gamma_, lambda_ = fit["gamma (shape)"], fit["lambda (rate)"]
 
     bearings = validation_bearings()
-    lives = np.array([b_["failure_h"] for b_ in bearings], dtype=float)
+    lives = np.array([bearing["failure_h"] for bearing in bearings], dtype=float)
     rows = []
 
     # 1. life: quantiles of the validation lives against the fitted and the assumed Weibull
@@ -110,7 +110,7 @@ if __name__ == "__main__":
     print(f"\ndamage path: share of the validation damage inside the 90 % interval of the model")
     print(f"relative age   {'n':>7}{'fitted':>12}{'assumed':>12}")
     for low, high in AGE_BANDS:
-        cov_fit, n = coverage(damage, relative_age, b, gamma_, lambda_, low, high)
+        cov_fit, n = coverage(damage, relative_age, p, gamma_, lambda_, low, high)
         cov_ass, _ = coverage(damage, relative_age, F.degradation_exponent, F.F1_GAMMA, F.F1_LAMBDA, low, high)
         print(f"{low:.2f} - {high:.2f}    {n:>7}{cov_fit:>12.1%}{cov_ass:>12.1%}")
         rows.append({"check": f"coverage of the 90 % interval, r {low:.2f}-{high:.2f}",
@@ -138,9 +138,9 @@ if __name__ == "__main__":
     late = relative_age >= 0.7
     ax2.scatter(relative_age[late], damage[late], s=1, color="grey", alpha=0.3, label="validation (monthly)")
     r = np.linspace(0.7, 1.0, 200)
-    for g, lam, bb, color, name in ((gamma_, lambda_, b, "tab:blue", "fitted"),
+    for g, lam, pp, color, name in ((gamma_, lambda_, p, "tab:blue", "fitted"),
                                     (F.F1_GAMMA, F.F1_LAMBDA, F.degradation_exponent, "tab:orange", "assumed")):
-        shape = g * r ** bb
+        shape = g * r ** pp
         ax2.plot(r, stats.gamma.ppf(0.5, shape, scale=1 / lam), color=color, label=f"{name} (γ = {g:.0f}): median")
         ax2.fill_between(r, stats.gamma.ppf(0.05, shape, scale=1 / lam), stats.gamma.ppf(0.95, shape, scale=1 / lam),
                          color=color, alpha=0.2, label=f"{name} (γ = {g:.0f}): 90 % interval")
