@@ -87,7 +87,7 @@ CREATE TABLE work_orders (
     installation_id      INTEGER REFERENCES installations(installation_id),
     failure_code_id      TEXT REFERENCES failure_codes(failure_code_id),
     wo_type              TEXT NOT NULL CHECK (wo_type IN ('CM','PM','CBM')),
-    maintenance_activity TEXT NOT NULL,         -- e.g. 'corrective', 'service', 'planned_replacement', 'cleaning'
+    maintenance_activity TEXT NOT NULL,         -- e.g. 'corrective', 'service', 'planned_replacement', 'condition_based_replacement', 'cleaning'
     origin               TEXT CHECK (origin IN ('schedule','anomaly','failure')),
     status               TEXT NOT NULL CHECK (status IN ('created','planned','in_progress','closed')),
     created_at           TEXT NOT NULL,         -- request: failure, alert or scheduled date

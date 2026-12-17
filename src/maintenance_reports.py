@@ -31,7 +31,7 @@ INSTALLATION_TEMPLATE = {
 REPORT_TEMPLATE = {
     "report_id": None,                  # number of the work order: 1, 2, ...
     "item_id": None,                    # installed item the work order refers to
-    "maintenance_activity": None,       # "corrective", "planned_replacement" or "service"
+    "maintenance_activity": None,       # "corrective", "planned_replacement", "condition_based_replacement", "service", ...
     "activity_requested_time": None,    # failure, alert or scheduled date of the planned work
     "activity_performed_time": None,    # work finished, the compressor runs again
     "wait_h": None,                     # compressor stopped, waiting for the crew (0 for planned work)
@@ -182,7 +182,10 @@ def planned_replacement_report(requested_time, work_start_time, item_id, report_
     report = dict(REPORT_TEMPLATE)
     report["report_id"] = report_id
     report["item_id"] = item_id
-    report["maintenance_activity"] = "planned_replacement"
+    if in_planned_shutdown:
+        report["maintenance_activity"] = "planned_replacement"          # PM: scheduled replacement
+    else:
+        report["maintenance_activity"] = "condition_based_replacement"  # CBM: replacement after an alert
     report["activity_requested_time"] = requested_time
     report["activity_performed_time"] = work_start_time + work_h
     report["wait_h"] = 0
@@ -235,7 +238,8 @@ def make_report(report_id, item_id, maintenance_activity, requested_time, work_s
 # --- Realization ---
 # Maintenance activities of all failure modes, grouped for the counts of a realization
 CORRECTIVE_ACTIVITIES = {"corrective", "corrective_cleaning"}      # after a failure
-PLANNED_REPLACEMENT_ACTIVITIES = {"planned_replacement"}           # renewal before a failure
+PLANNED_REPLACEMENT_ACTIVITIES = {"planned_replacement",           # renewal before a failure: on a schedule (PM)
+                                  "condition_based_replacement"}   # or after an alert (CBM)
 SERVICE_ACTIVITIES = {"service", "cleaning"}                        # periodic work that does not renew the item-------------------------------------------------------------------------
 
 def realization_summary(HI_compressor, installations, maintenance_reports, alerts, monitoring_cost):
