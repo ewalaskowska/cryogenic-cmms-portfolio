@@ -54,9 +54,10 @@ def new_database():
     # connect (SQLite creates the file) and switch on the foreign key checks
     con = sqlite3.connect(DB_FILE)
     con.execute("PRAGMA foreign_keys = ON")
-    # tables first, then the reference data that uses them
+    # tables first, then the reference data that uses them, then the KPI views
     con.executescript((SQL_DIR / "schema.sql").read_text())
     con.executescript((SQL_DIR / "reference_data.sql").read_text())
+    con.executescript((SQL_DIR / "kpi.sql").read_text())
     return con
 
 
@@ -129,7 +130,6 @@ def load_sensor_readings(con, asset_id):
     # one call for all the rows: much faster than one INSERT per row
     con.executemany("INSERT INTO sensor_readings (ts, asset_id, indicator_id, value) VALUES (?, ?, ?, ?)", readings)
 
-
 if __name__ == "__main__":
     con = new_database()
 
@@ -151,4 +151,4 @@ if __name__ == "__main__":
 
     con.close()                             # close the connection
     print(f"written to {DB_FILE}")
-    
+    
