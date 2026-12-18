@@ -1,0 +1,15 @@
+data,check_id,check_name,n_records
+clean,D1,asset not in the engineering database,0
+clean,D2,asset missing in the CMMS,0
+clean,D3,asset name differs,0
+clean,D4,work order closed before created,0
+clean,D5,corrective work order without failure code,0
+clean,D6,total cost differs from its components,0
+clean,D7,reading outside the physical range,1
+with injected defects,D1,asset not in the engineering database,1
+with injected defects,D2,asset missing in the CMMS,1
+with injected defects,D3,asset name differs,1
+with injected defects,D4,work order closed before created,1
+with injected defects,D5,corrective work order without failure code,1
+with injected defects,D6,total cost differs from its components,1
+with injected defects,D7,reading outside the physical range,3
