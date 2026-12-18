@@ -1,6 +1,7 @@
 """ Builds the CMMS database data/cmms.db from the SQL files and the synthetic history of the cryogenic plant. """
 
 import sqlite3
+import shutil  
 from pathlib import Path
 import csv                                  
 from datetime import datetime, timedelta       
@@ -13,6 +14,7 @@ ROOT = Path(__file__).resolve().parent.parent      # project folder (this file i
 DB_FILE = ROOT / "data" / "cmms.db"
 SQL_DIR = ROOT / "sql"
 HISTORY_DIR = ROOT / "data" / "history"
+DIRTY_FILE = ROOT / "data" / "cmms_dirty.db"    # for quality testing
 
 # hour 0 of the system lifetime, as a date (to turn hours into dates)
 START = datetime.strptime(C.START_DATE, "%Y-%m-%d %H:%M")
@@ -58,6 +60,9 @@ def new_database():
     con.executescript((SQL_DIR / "schema.sql").read_text())
     con.executescript((SQL_DIR / "reference_data.sql").read_text())
     con.executescript((SQL_DIR / "kpi.sql").read_text())
+    con.executescript((SQL_DIR / "data_quality" / "checks.sql").read_text())
+    return con
+
     return con
 
 
@@ -151,4 +156,10 @@ if __name__ == "__main__":
 
     con.close()                             # close the connection
     print(f"written to {DB_FILE}")
-    
+
+    # "Dirty cmms for quality check"
+    shutil.copy(DB_FILE, DIRTY_FILE)
+    dirty = sqlite3.connect(DIRTY_FILE)
+    dirty.executescript((SQL_DIR / "data_quality" / "inject_defects.sql").read_text())
+    dirty.close()
+    print(f"written to {DIRTY_FILE}")

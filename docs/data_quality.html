@@ -1,0 +1,43 @@
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<style>
+@page{size:A4 landscape;margin:14mm 17mm 12mm 17mm}
+body{font-family:Inter,sans-serif;font-size:8pt;line-height:1.5;color:#1f2430;margin:0}
+h1{color:#3b3f8f;font-size:14pt;font-weight:700;text-align:center;margin:0 0 2px}
+.sub{text-align:center;color:#5a6070;margin:0 0 8px}
+h2{color:#3b3f8f;font-size:9pt;font-weight:700;margin:9px 0 3px}
+p{margin:1px 0 4px}
+table{border-collapse:collapse;width:100%;font-size:7.6pt;margin:3px 0}
+th{text-align:left;font-weight:700;border-bottom:1px solid #8d909a;padding:3px 8px 3px 0;vertical-align:bottom}
+td{padding:3px 8px 3px 0;border-bottom:1px solid #e6e7ea;vertical-align:top}
+td.id{white-space:nowrap}
+code{font-family:Consolas,"Liberation Mono",monospace;font-size:7.4pt}
+</style></head><body>
+<h1>Data quality of the CMMS</h1>
+<div class="sub">Defects injected on purpose and the checks that find them</div>
+
+
+<h2>Why</h2>
+<p>KPIs such as MTBF, MTTR, availability or the bad-actor ranking are only as good as the data in the CMMS. Assets entered twice, work orders without a failure code or wrong dates distort them without anyone noticing. Before the KPIs are trusted, the data are checked.</p>
+
+<h2>How</h2>
+<p><code>db.py</code> builds two databases. <b><code>data/cmms.db</code></b> is clean: the KPI views and the export to Power BI read it. <b><code>data/cmms_dirty.db</code></b> is a copy of it with the defects of <code>sql/data_quality/inject_defects.sql</code>. The checks of <code>sql/data_quality/checks.sql</code> run on both: on the copy they must find every injected defect; on the clean database they show what is wrong in the data themselves.</p>
+
+<h2>Injected defects and checks</h2>
+<table>
+<tr><th>#</th><th>Defect injected</th><th>Typical cause in a real CMMS</th><th>Effect on the KPIs and decisions</th><th>Check (how it is found)</th></tr>
+<tr><td class="id">D1</td><td>Compressor C1 entered a second time as <code>C-1</code>, "Screw compresor 1"</td><td>asset created again instead of searched for; no common code standard</td><td>work orders split between two assets: MTBF too long, costs per asset too low</td><td>asset code of the CMMS not found in the engineering database</td></tr>
+<tr><td class="id">D2</td><td>Control valve V4 removed from the CMMS</td><td>asset never registered, or deleted when a record was cleaned up</td><td>no work orders can be raised; its maintenance is invisible</td><td>asset of the engineering database not found in the CMMS</td></tr>
+<tr><td class="id">D3</td><td>Name of HX2 with a typo: "heat exchnager"</td><td>name typed by hand, not taken from the engineering database</td><td>search and reports by name miss the asset</td><td>same code, different name in the two databases</td></tr>
+<tr><td class="id">D4</td><td>F5 cleaning closed two months before it was created</td><td>closing date entered afterwards by hand, wrong month</td><td>negative duration: wrong MTTR, downtime and period reports</td><td><code>closed_at &lt; created_at</code></td></tr>
+<tr><td class="id">D5</td><td>F2 corrective work order without a failure code</td><td>failure code left empty when the work order was closed</td><td>the failure is lost for the KPIs of F2: fewer failures, MTBF too long, bad actor underestimated</td><td>corrective work order (<code>CM</code>) without a failure code</td></tr>
+<tr><td class="id">D6</td><td>Total cost of an F1 service with the labour counted twice</td><td>total typed by hand or edited without the components</td><td>costs and the Pareto of the bad actors overstated</td><td>total cost differs from the sum of its components (part, labour, downtime, quench, helium)</td></tr>
+<tr><td class="id">D7</td><td>Readings H1 = &minus;3 mm/s and H5 = 999 K</td><td>sensor fault, wrong unit, value used as a placeholder</td><td>false alarms, wrong condition-based decisions</td><td>reading outside the physical range of its indicator (H1 0&ndash;20 mm/s, H3 0&ndash;5 kg/day, H4 &minus;20&ndash;150 &deg;C, H5 0&ndash;40 K)</td></tr>
+</table>
+
+
+<h2>Result</h2>
+<p>On <code>cmms_dirty.db</code> the checks find all seven injected defects, each with the record to correct (asset code, work order number, reading). On <code>cmms.db</code> the injected checks D1&ndash;D6 find nothing. The checks are SQL views (<code>v_dq_...</code>); <code>v_dq_summary</code> counts the records to correct per check, and its result goes to Power BI with the rest of the export.</p>
+
+<h2>Finding in the clean data</h2>
+<p>The range check also finds one reading of H3 (helium loss rate) of &minus;0.017 kg/day in the clean database. H3 is a derived indicator: with a tight seal the true loss is close to zero and the measurement noise can take it below zero, which is physically impossible. This is a real data-quality issue of derived indicators, not an injected one: such values should be flagged and treated as zero loss.</p>
+</body></html>
