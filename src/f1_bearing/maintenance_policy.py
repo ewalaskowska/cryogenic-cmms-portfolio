@@ -269,15 +269,19 @@ def pm1_strategy(path, rng):
     return realization_summary(H1_compressor, bearings, maintenance_reports, [], 0)   # no monitoring in PM1: no alerts, no monitoring cost
 
  
-def pm2_strategy(path, rng):
-    """Preventive maintenance 2: the bearing is renewed at a fixed age, if it has not failed before."""
+def pm2_strategy(path, rng, replacement_age_h=F.F1_PM2_REPLACEMENT_AGE_H):
+    """Preventive maintenance 2: the bearing is renewed at a fixed age, if it has not failed before.
+
+    replacement_age_h is the maintenance interval M, counted from the installation of each
+    bearing; the default is the common-practice value of the configuration (pm2_optimization.py
+    searches for the best M)."""
 
     maintenance_reports = []                                   # all work orders of this realization
     bearings = []                                              # all bearings installed in this realization
     H1_compressor = np.full(C.SYSTEM_LIFETIME_H + 1, np.nan)   # H1 of the compressor in each hour, NaN during downtime
 
     # planned replacement age, counted from the installation of each bearing (whole hours: it is an index of H1)
-    replacement_age_h = int(F.F1_PM2_REPLACEMENT_AGE_H)
+    replacement_age_h = int(replacement_age_h)
 
     # System at time t=0 with the bearing from test_dataset (no yearly service in PM2: the raw life path)
     bearing_id = 1

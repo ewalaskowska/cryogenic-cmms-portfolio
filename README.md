@@ -68,11 +68,12 @@ Run the steps in this order (each one uses the output of the steps before it):
 | 2 | `python -m f1_bearing.fit_model` | fits the Weibull life and the gamma degradation process | `data/fit/f1_fit.csv` |
 | 3 | `python -m f1_bearing.validate_model` | checks the fitted model on independent bearings | `data/fit/f1_validation.*` |
 | 4 | `python -m f1_bearing.rul` | remaining useful life after the alert, Bayes vs theoretical model | `data/fit/f1_rul.*` |
-| 5 | `python -m f1_bearing.strategy_optimization` | Monte Carlo comparison of CM, PM1, PM2 and CBM | `data/strategy_comparison.csv` |
-| 6 | `python generate_history.py` | 12-year maintenance and sensor history of C1 and C2 (F1, F2, F5) | `data/history/` |
-| 7 | `python -m f5_cooler.anomaly_detection` | F5 anomaly detection, five methods tuned and tested | `data/fit/f5_anomaly*` |
-| 8 | `python db.py` | builds the CMMS database with KPI views and data quality checks, and a copy with injected defects | `data/cmms.db`, `data/cmms_dirty.db` |
-| 9 | `python export_powerbi.py` | exports the views for Power BI | `data/powerbi/` |
+| 5 | `python -m f1_bearing.pm2_optimization` | checks the common-practice interval M = 40 000 h of PM2: 12-year simulation (validation set) and steady-state age replacement model | `data/fit/f1_pm2_*` |
+| 6 | `python -m f1_bearing.strategy_optimization` | Monte Carlo comparison of CM, PM1, PM2 and CBM on the test set | `data/strategy_comparison.csv` |
+| 7 | `python generate_history.py` | 12-year maintenance and sensor history of C1 and C2 (F1, F2, F5) | `data/history/` |
+| 8 | `python -m f5_cooler.anomaly_detection` | F5 anomaly detection, five methods tuned and tested | `data/fit/f5_anomaly*` |
+| 9 | `python db.py` | builds the CMMS database with KPI views and data quality checks, and a copy with injected defects | `data/cmms.db`, `data/cmms_dirty.db` |
+| 10 | `python export_powerbi.py` | exports the views for Power BI | `data/powerbi/` |
 
 Then, from the project folder, run the tests of the database:
 

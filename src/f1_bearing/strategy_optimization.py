@@ -5,6 +5,10 @@ lifetime. Realization i of every strategy starts from the same first bearing and
 stream, so the strategies are compared on the same bearings: the differences in the results come
 from the strategies, not from the luck of the draw.
 
+PM2 uses the common-practice maintenance interval of the configuration (M = 40 000 h). It was
+checked by pm2_optimization: in the 12-year life the cost hardly depends on M, and the steady-state
+age-replacement optimum is at the same 40 000 h.
+
 Run from the src folder:  python -m f1_bearing.strategy_optimization
 Writes data/strategy_comparison.csv: one row per strategy (means over the realizations).
 """
@@ -14,31 +18,36 @@ from pathlib import Path
 import numpy as np
 
 from config import config_common as C
+from config import config_f1 as F
 from f1_bearing.maintenance_policy import STRATEGIES
 from f1_bearing.degradation_generator import one_cycle
 
-OUT_FILE = Path(__file__).resolve().parent.parent.parent / "data" / "strategy_comparison.csv"
+ROOT = Path(__file__).resolve().parent.parent.parent
+OUT_FILE = ROOT / "data" / "strategy_comparison.csv"
 
-# index of the test stream among the data sets, as in rng.py ("train", "validation", "test")
+# index of the data sets among the random streams, as in rng.py ("train", "validation", "test", "history")
+VALIDATION_STREAM = 1
 TEST_STREAM = 2
 
 
-def realization_seeds(n):
-    """One independent random stream per realization of the test set.
+def realization_seeds(stream, n):
+    """One independent random stream per realization of one data set (validation or test).
 
-    The test stream of rng.py (same RANDOM_SEED) is split into n child streams. Every strategy
-    gets the same child stream for realization i, so it starts from the same first bearing."""
-    test_seed = np.random.SeedSequence(C.RANDOM_SEED).spawn(3)[TEST_STREAM]
-    return test_seed.spawn(n)
+    The stream of the data set in rng.py (same RANDOM_SEED) is split into n child streams. Every
+    strategy gets the same child stream for realization i, so it starts from the same first bearing."""
+    stream_seed = np.random.SeedSequence(C.RANDOM_SEED).spawn(4)[stream]
+    return stream_seed.spawn(n)
 
 
-def simulate_strategy(strategy, seeds):
-    """All realizations of one strategy on the test set: a list of realization dictionaries."""
+def simulate_strategy(strategy, seeds, **settings):
+    """All realizations of one strategy: a list of realization dictionaries.
+
+    settings are passed on to the strategy, e.g. replacement_age_h of PM2 in pm2_optimization."""
     realizations = []
     for seed in seeds:
         rng = np.random.default_rng(seed)          # the same stream for every strategy
         path = one_cycle(rng)                      # first bearing of this realization
-        realization = strategy(path, rng)
+        realization = strategy(path, rng, **settings)
         realization["HI"] = None                   # the hourly H1 is not needed for the comparison (memory)
         realizations.append(realization)
     return realizations
@@ -64,14 +73,15 @@ def summary_row(name, realizations):
 
 
 if __name__ == "__main__":
-    seeds = realization_seeds(C.N_TEST)
+    seeds = realization_seeds(TEST_STREAM, C.N_TEST)
     rows = []
     for name, strategy in STRATEGIES.items():
         realizations = simulate_strategy(strategy, seeds)
         rows.append(summary_row(name, realizations))
 
     # table on the screen
-    print(f"{C.N_TEST} realizations of {C.SYSTEM_LIFETIME_YEARS} years per strategy\n")
+    print(f"{C.N_TEST} realizations of {C.SYSTEM_LIFETIME_YEARS} years per strategy, "
+          f"PM2 with M = {F.F1_PM2_REPLACEMENT_AGE_H:,} h\n")
     print(f"{'strategy':<9}{'cost':>10}{'± SE':>8}{'bearings':>10}{'failures':>10}"
           f"{'planned':>9}{'services':>10}{'quench':>8}{'downtime h':>12}{'availability':>14}")
     for r in rows:
