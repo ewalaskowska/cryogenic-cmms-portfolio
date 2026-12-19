@@ -4,3 +4,6 @@ __pycache__/
 data/train/*.csv
 *_files/
 data/history/sensor_readings.csv
+
+# personal SQL learning file, kept locally only
+sql/test_schema.sql

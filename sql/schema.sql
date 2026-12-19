@@ -2,9 +2,9 @@ PRAGMA foreign_keys = ON;
 
 -- =====================================================================
 -- schema.sql: structure of the CMMS database (data/cmms.db)
--- Failure modes in the data: F1 (bearing), F2 (shaft seal), F5 (oil cooler),
--- F7 (oil removal). Maintenance types: CM (corrective), PM (preventive,
--- scheduled), CBM (condition-based, triggered by an alert from a health indicator).
+-- Failure modes in the data: F1 (bearing), F2 (shaft seal), F5 (oil cooler).
+-- Maintenance types: CM (corrective), PM (preventive, scheduled), CBM (condition-based,
+-- triggered by an alert from a health indicator).
 -- Moments are text 'YYYY-MM-DD HH:MM'; durations are hours (*_h).
 -- =====================================================================
 

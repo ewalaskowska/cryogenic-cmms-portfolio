@@ -50,3 +50,35 @@ docs/        system description, qualitative failure analysis
 ## Tools
 
 Python (NumPy, pandas, scikit-learn), SQL (SQLite), Power BI, Git.
+
+## How to reproduce
+
+Requirements: Python 3.11 or newer.
+
+```
+pip install -r requirements.txt
+cd src
+```
+
+Run the steps in this order (each one uses the output of the steps before it):
+
+| Step | Command (from `src`) | What it does | Output |
+|---|---|---|---|
+| 1 | `python -m f1_bearing.train` | F1 training set: bearings from new to failure, no maintenance | `data/train/` |
+| 2 | `python -m f1_bearing.fit_model` | fits the Weibull life and the gamma degradation process | `data/fit/f1_fit.csv` |
+| 3 | `python -m f1_bearing.validate_model` | checks the fitted model on independent bearings | `data/fit/f1_validation.*` |
+| 4 | `python -m f1_bearing.rul` | remaining useful life after the alert, Bayes vs theoretical model | `data/fit/f1_rul.*` |
+| 5 | `python -m f1_bearing.strategy_optimization` | Monte Carlo comparison of CM, PM1, PM2 and CBM | `data/strategy_comparison.csv` |
+| 6 | `python generate_history.py` | 12-year maintenance and sensor history of C1 and C2 (F1, F2, F5) | `data/history/` |
+| 7 | `python -m f5_cooler.anomaly_detection` | F5 anomaly detection, five methods tuned and tested | `data/fit/f5_anomaly*` |
+| 8 | `python db.py` | builds the CMMS database with KPI views and data quality checks, and a copy with injected defects | `data/cmms.db`, `data/cmms_dirty.db` |
+| 9 | `python export_powerbi.py` | exports the views for Power BI | `data/powerbi/` |
+
+Then, from the project folder, run the tests of the database:
+
+```
+python -m pytest
+```
+
+The Power BI report `dashboards/cmms_dashboard.pbix` reads the files of `data/powerbi/`
+(Home > Refresh after a new export).

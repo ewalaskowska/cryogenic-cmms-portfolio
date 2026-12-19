@@ -2,7 +2,7 @@
 process, indicator H1(t) = healthy level + X(t) + measurement noise."""
 import numpy as np
 import scipy.stats as stats
-import matplotlib.pyplot as plt     # dodaj do importów, nad "import numpy as np"
+import matplotlib.pyplot as plt
 
 from config import config_f1 as F
 
