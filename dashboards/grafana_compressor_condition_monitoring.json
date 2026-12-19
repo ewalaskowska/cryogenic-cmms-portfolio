@@ -1,0 +1,953 @@
+{
+  "__inputs": [
+    {
+      "name": "DS_SQLITE",
+      "label": "CMMS database (SQLite)",
+      "type": "datasource",
+      "pluginId": "frser-sqlite-datasource",
+      "pluginName": "SQLite"
+    }
+  ],
+  "title": "Compressor condition monitoring",
+  "description": "Operators' view of the CMMS: health indicators with their alert and failure levels, alerts and work orders of one compressor.",
+  "uid": "compressor-condition",
+  "tags": [
+    "CMMS",
+    "condition monitoring"
+  ],
+  "timezone": "utc",
+  "editable": true,
+  "schemaVersion": 39,
+  "time": {
+    "from": "2014-01-01T00:00:00.000Z",
+    "to": "2026-01-01T00:00:00.000Z"
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "compressor",
+        "label": "Compressor",
+        "type": "custom",
+        "query": "C1,C2",
+        "current": {
+          "text": "C1",
+          "value": "C1"
+        },
+        "options": [
+          {
+            "text": "C1",
+            "value": "C1",
+            "selected": true
+          },
+          {
+            "text": "C2",
+            "value": "C2",
+            "selected": false
+          }
+        ]
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Alerts",
+      "description": "Condition-monitoring alerts raised on this compressor (F1: monthly mean of H1 above 4.5 mm/s).",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${DS_SQLITE}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${DS_SQLITE}"
+          },
+          "refId": "A",
+          "queryType": "table",
+          "queryText": "SELECT COUNT(*) AS alerts FROM anomalies AS n JOIN assets AS a ON a.asset_id = n.asset_id WHERE a.asset_code = '$compressor'",
+          "rawQueryText": "SELECT COUNT(*) AS alerts FROM anomalies AS n JOIN assets AS a ON a.asset_id = n.asset_id WHERE a.asset_code = '$compressor'",
+          "timeColumns": [
+            "time"
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#8b8fd8",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center"
+      }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Failures",
+      "description": "Corrective work orders on this compressor, all failure modes.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${DS_SQLITE}"
+      },
+      "gridPos": {
+        "x": 6,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${DS_SQLITE}"
+          },
+          "refId": "A",
+          "queryType": "table",
+          "queryText": "SELECT COUNT(*) AS failures FROM work_orders AS w JOIN assets AS a ON a.asset_id = w.asset_id WHERE a.asset_code = '$compressor' AND w.wo_type = 'CM'",
+          "rawQueryText": "SELECT COUNT(*) AS failures FROM work_orders AS w JOIN assets AS a ON a.asset_id = w.asset_id WHERE a.asset_code = '$compressor' AND w.wo_type = 'CM'",
+          "timeColumns": [
+            "time"
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#8b8fd8",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center"
+      }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Downtime",
+      "description": "Downtime of this compressor caused by maintenance, all failure modes.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${DS_SQLITE}"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${DS_SQLITE}"
+          },
+          "refId": "A",
+          "queryType": "table",
+          "queryText": "SELECT downtime_h FROM v_availability WHERE asset_code = '$compressor'",
+          "rawQueryText": "SELECT downtime_h FROM v_availability WHERE asset_code = '$compressor'",
+          "timeColumns": [
+            "time"
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "h",
+          "decimals": 0,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#8b8fd8",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center"
+      }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Availability",
+      "description": "1 - downtime / 105 120 h (12 years).",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${DS_SQLITE}"
+      },
+      "gridPos": {
+        "x": 18,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${DS_SQLITE}"
+          },
+          "refId": "A",
+          "queryType": "table",
+          "queryText": "SELECT availability FROM v_availability WHERE asset_code = '$compressor'",
+          "rawQueryText": "SELECT availability FROM v_availability WHERE asset_code = '$compressor'",
+          "timeColumns": [
+            "time"
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "decimals": 3,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#8b8fd8",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center"
+      }
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "F1 bearing: vibration H1",
+      "description": "Daily and monthly mean of H1. The alert uses the monthly mean: 4.5 mm/s (ISO 10816-3 zone B/C) orders a bearing; 7.1 mm/s (zone C/D) is the failure level.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${DS_SQLITE}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 12,
+        "h": 9
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${DS_SQLITE}"
+          },
+          "refId": "A",
+          "queryType": "time series",
+          "queryText": "SELECT CAST(strftime('%s', date(s.ts)) AS INTEGER) AS time,\n       AVG(s.value) AS \"daily mean\"\nFROM sensor_readings AS s\nJOIN assets AS a ON a.asset_id = s.asset_id\nWHERE a.asset_code = '$compressor' AND s.indicator_id = 'H1' AND s.ts >= datetime(${__from:date:seconds}, 'unixepoch') AND s.ts < datetime(${__to:date:seconds}, 'unixepoch')\nGROUP BY date(s.ts)\nORDER BY time",
+          "rawQueryText": "SELECT CAST(strftime('%s', date(s.ts)) AS INTEGER) AS time,\n       AVG(s.value) AS \"daily mean\"\nFROM sensor_readings AS s\nJOIN assets AS a ON a.asset_id = s.asset_id\nWHERE a.asset_code = '$compressor' AND s.indicator_id = 'H1' AND s.ts >= datetime(${__from:date:seconds}, 'unixepoch') AND s.ts < datetime(${__to:date:seconds}, 'unixepoch')\nGROUP BY date(s.ts)\nORDER BY time",
+          "timeColumns": [
+            "time"
+          ]
+        },
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${DS_SQLITE}"
+          },
+          "refId": "B",
+          "queryType": "time series",
+          "queryText": "SELECT CAST(strftime('%s', strftime('%Y-%m-01', s.ts)) AS INTEGER) AS time,\n       AVG(s.value) AS \"monthly mean\"\nFROM sensor_readings AS s\nJOIN assets AS a ON a.asset_id = s.asset_id\nWHERE a.asset_code = '$compressor' AND s.indicator_id = 'H1' AND s.ts >= datetime(${__from:date:seconds}, 'unixepoch') AND s.ts < datetime(${__to:date:seconds}, 'unixepoch')\nGROUP BY strftime('%Y-%m', s.ts)\nORDER BY time",
+          "rawQueryText": "SELECT CAST(strftime('%s', strftime('%Y-%m-01', s.ts)) AS INTEGER) AS time,\n       AVG(s.value) AS \"monthly mean\"\nFROM sensor_readings AS s\nJOIN assets AS a ON a.asset_id = s.asset_id\nWHERE a.asset_code = '$compressor' AND s.indicator_id = 'H1' AND s.ts >= datetime(${__from:date:seconds}, 'unixepoch') AND s.ts < datetime(${__to:date:seconds}, 'unixepoch')\nGROUP BY strftime('%Y-%m', s.ts)\nORDER BY time",
+          "timeColumns": [
+            "time"
+          ]
+        },
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${DS_SQLITE}"
+          },
+          "refId": "L0",
+          "queryType": "time series",
+          "queryText": "SELECT ${__from:date:seconds} AS time, 4.5 AS \"maintenance alert 4.5 mm/s (monthly mean)\"\nUNION ALL\nSELECT ${__to:date:seconds} AS time, 4.5 AS \"maintenance alert 4.5 mm/s (monthly mean)\"",
+          "rawQueryText": "SELECT ${__from:date:seconds} AS time, 4.5 AS \"maintenance alert 4.5 mm/s (monthly mean)\"\nUNION ALL\nSELECT ${__to:date:seconds} AS time, 4.5 AS \"maintenance alert 4.5 mm/s (monthly mean)\"",
+          "timeColumns": [
+            "time"
+          ]
+        },
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${DS_SQLITE}"
+          },
+          "refId": "L1",
+          "queryType": "time series",
+          "queryText": "SELECT ${__from:date:seconds} AS time, 7.1 AS \"failure 7.1 mm/s\"\nUNION ALL\nSELECT ${__to:date:seconds} AS time, 7.1 AS \"failure 7.1 mm/s\"",
+          "rawQueryText": "SELECT ${__from:date:seconds} AS time, 7.1 AS \"failure 7.1 mm/s\"\nUNION ALL\nSELECT ${__to:date:seconds} AS time, 7.1 AS \"failure 7.1 mm/s\"",
+          "timeColumns": [
+            "time"
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: mm/s",
+          "decimals": 1,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 0,
+            "showPoints": "never",
+            "spanNulls": false
+          },
+          "max": 8
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "maintenance alert 4.5 mm/s (monthly mean)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    10,
+                    10
+                  ]
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 1.5
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "failure 7.1 mm/s"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    10,
+                    10
+                  ]
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 1.5
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "monthly mean"
+            },
+            "properties": [
+              {
+                "id": "custom.lineWidth",
+                "value": 2.5
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "right",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "F2 shaft seal: helium inventory loss H3",
+      "description": "Daily helium loss rate from the mass balance of the buffer tank. 0.5 kg/day is the failure level of the seal; 0.05 kg/day is the background loss of the other connections.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${DS_SQLITE}"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 4,
+        "w": 12,
+        "h": 9
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${DS_SQLITE}"
+          },
+          "refId": "A",
+          "queryType": "time series",
+          "queryText": "SELECT CAST(strftime('%s', date(s.ts)) AS INTEGER) AS time,\n       AVG(s.value) AS \"daily\"\nFROM sensor_readings AS s\nJOIN assets AS a ON a.asset_id = s.asset_id\nWHERE a.asset_code = '$compressor' AND s.indicator_id = 'H3' AND s.ts >= datetime(${__from:date:seconds}, 'unixepoch') AND s.ts < datetime(${__to:date:seconds}, 'unixepoch')\nGROUP BY date(s.ts)\nORDER BY time",
+          "rawQueryText": "SELECT CAST(strftime('%s', date(s.ts)) AS INTEGER) AS time,\n       AVG(s.value) AS \"daily\"\nFROM sensor_readings AS s\nJOIN assets AS a ON a.asset_id = s.asset_id\nWHERE a.asset_code = '$compressor' AND s.indicator_id = 'H3' AND s.ts >= datetime(${__from:date:seconds}, 'unixepoch') AND s.ts < datetime(${__to:date:seconds}, 'unixepoch')\nGROUP BY date(s.ts)\nORDER BY time",
+          "timeColumns": [
+            "time"
+          ]
+        },
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${DS_SQLITE}"
+          },
+          "refId": "L0",
+          "queryType": "time series",
+          "queryText": "SELECT ${__from:date:seconds} AS time, 0.5 AS \"failure 0.5 kg/day\"\nUNION ALL\nSELECT ${__to:date:seconds} AS time, 0.5 AS \"failure 0.5 kg/day\"",
+          "rawQueryText": "SELECT ${__from:date:seconds} AS time, 0.5 AS \"failure 0.5 kg/day\"\nUNION ALL\nSELECT ${__to:date:seconds} AS time, 0.5 AS \"failure 0.5 kg/day\"",
+          "timeColumns": [
+            "time"
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: kg/day",
+          "decimals": 2,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 0,
+            "showPoints": "never",
+            "spanNulls": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "failure 0.5 kg/day"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    10,
+                    10
+                  ]
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 1.5
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "right",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "F5 oil cooler: discharge temperature H4",
+      "description": "Daily mean of H4. It carries the season of the cooling water. 94.25 degC is the alert limit tuned in Appendix D, 100 degC the trip level.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${DS_SQLITE}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 13,
+        "w": 12,
+        "h": 9
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${DS_SQLITE}"
+          },
+          "refId": "A",
+          "queryType": "time series",
+          "queryText": "SELECT CAST(strftime('%s', date(s.ts)) AS INTEGER) AS time,\n       AVG(s.value) AS \"daily mean\"\nFROM sensor_readings AS s\nJOIN assets AS a ON a.asset_id = s.asset_id\nWHERE a.asset_code = '$compressor' AND s.indicator_id = 'H4' AND s.ts >= datetime(${__from:date:seconds}, 'unixepoch') AND s.ts < datetime(${__to:date:seconds}, 'unixepoch')\nGROUP BY date(s.ts)\nORDER BY time",
+          "rawQueryText": "SELECT CAST(strftime('%s', date(s.ts)) AS INTEGER) AS time,\n       AVG(s.value) AS \"daily mean\"\nFROM sensor_readings AS s\nJOIN assets AS a ON a.asset_id = s.asset_id\nWHERE a.asset_code = '$compressor' AND s.indicator_id = 'H4' AND s.ts >= datetime(${__from:date:seconds}, 'unixepoch') AND s.ts < datetime(${__to:date:seconds}, 'unixepoch')\nGROUP BY date(s.ts)\nORDER BY time",
+          "timeColumns": [
+            "time"
+          ]
+        },
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${DS_SQLITE}"
+          },
+          "refId": "L0",
+          "queryType": "time series",
+          "queryText": "SELECT ${__from:date:seconds} AS time, 94.25 AS \"maintenance alert 94.25 \u00b0C\"\nUNION ALL\nSELECT ${__to:date:seconds} AS time, 94.25 AS \"maintenance alert 94.25 \u00b0C\"",
+          "rawQueryText": "SELECT ${__from:date:seconds} AS time, 94.25 AS \"maintenance alert 94.25 \u00b0C\"\nUNION ALL\nSELECT ${__to:date:seconds} AS time, 94.25 AS \"maintenance alert 94.25 \u00b0C\"",
+          "timeColumns": [
+            "time"
+          ]
+        },
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${DS_SQLITE}"
+          },
+          "refId": "L1",
+          "queryType": "time series",
+          "queryText": "SELECT ${__from:date:seconds} AS time, 100 AS \"trip 100 \u00b0C\"\nUNION ALL\nSELECT ${__to:date:seconds} AS time, 100 AS \"trip 100 \u00b0C\"",
+          "rawQueryText": "SELECT ${__from:date:seconds} AS time, 100 AS \"trip 100 \u00b0C\"\nUNION ALL\nSELECT ${__to:date:seconds} AS time, 100 AS \"trip 100 \u00b0C\"",
+          "timeColumns": [
+            "time"
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius",
+          "decimals": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 0,
+            "showPoints": "never",
+            "spanNulls": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "maintenance alert 94.25 \u00b0C"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    10,
+                    10
+                  ]
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 1.5
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "trip 100 \u00b0C"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    10,
+                    10
+                  ]
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 1.5
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "right",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "F5 oil cooler: oil cooler approach H5",
+      "description": "Daily mean of H5 (oil after the cooler minus cooling-water inlet), without season. 11.6 K is the alert limit tuned in Appendix D, 15 K the failure level.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${DS_SQLITE}"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 13,
+        "w": 12,
+        "h": 9
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${DS_SQLITE}"
+          },
+          "refId": "A",
+          "queryType": "time series",
+          "queryText": "SELECT CAST(strftime('%s', date(s.ts)) AS INTEGER) AS time,\n       AVG(s.value) AS \"daily mean\"\nFROM sensor_readings AS s\nJOIN assets AS a ON a.asset_id = s.asset_id\nWHERE a.asset_code = '$compressor' AND s.indicator_id = 'H5' AND s.ts >= datetime(${__from:date:seconds}, 'unixepoch') AND s.ts < datetime(${__to:date:seconds}, 'unixepoch')\nGROUP BY date(s.ts)\nORDER BY time",
+          "rawQueryText": "SELECT CAST(strftime('%s', date(s.ts)) AS INTEGER) AS time,\n       AVG(s.value) AS \"daily mean\"\nFROM sensor_readings AS s\nJOIN assets AS a ON a.asset_id = s.asset_id\nWHERE a.asset_code = '$compressor' AND s.indicator_id = 'H5' AND s.ts >= datetime(${__from:date:seconds}, 'unixepoch') AND s.ts < datetime(${__to:date:seconds}, 'unixepoch')\nGROUP BY date(s.ts)\nORDER BY time",
+          "timeColumns": [
+            "time"
+          ]
+        },
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${DS_SQLITE}"
+          },
+          "refId": "L0",
+          "queryType": "time series",
+          "queryText": "SELECT ${__from:date:seconds} AS time, 11.6 AS \"maintenance alert 11.6 K\"\nUNION ALL\nSELECT ${__to:date:seconds} AS time, 11.6 AS \"maintenance alert 11.6 K\"",
+          "rawQueryText": "SELECT ${__from:date:seconds} AS time, 11.6 AS \"maintenance alert 11.6 K\"\nUNION ALL\nSELECT ${__to:date:seconds} AS time, 11.6 AS \"maintenance alert 11.6 K\"",
+          "timeColumns": [
+            "time"
+          ]
+        },
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${DS_SQLITE}"
+          },
+          "refId": "L1",
+          "queryType": "time series",
+          "queryText": "SELECT ${__from:date:seconds} AS time, 15 AS \"failure 15 K\"\nUNION ALL\nSELECT ${__to:date:seconds} AS time, 15 AS \"failure 15 K\"",
+          "rawQueryText": "SELECT ${__from:date:seconds} AS time, 15 AS \"failure 15 K\"\nUNION ALL\nSELECT ${__to:date:seconds} AS time, 15 AS \"failure 15 K\"",
+          "timeColumns": [
+            "time"
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "kelvin",
+          "decimals": 1,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 0,
+            "showPoints": "never",
+            "spanNulls": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "maintenance alert 11.6 K"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    10,
+                    10
+                  ]
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 1.5
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "failure 15 K"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    10,
+                    10
+                  ]
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 1.5
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "right",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 9,
+      "type": "table",
+      "title": "Alerts and their outcome",
+      "description": "Every alert with the value that raised it, the threshold and what was done.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${DS_SQLITE}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 22,
+        "w": 9,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${DS_SQLITE}"
+          },
+          "refId": "A",
+          "queryType": "table",
+          "queryText": "SELECT n.detected_at AS \"detected\", n.indicator_id AS \"indicator\",\n       ROUND(n.value, 2) AS \"value\", n.threshold AS \"threshold\", n.outcome AS \"outcome\",\n       n.work_order_id AS \"work order\"\nFROM anomalies AS n JOIN assets AS a ON a.asset_id = n.asset_id\nWHERE a.asset_code = '$compressor'\nORDER BY n.detected_at DESC",
+          "rawQueryText": "SELECT n.detected_at AS \"detected\", n.indicator_id AS \"indicator\",\n       ROUND(n.value, 2) AS \"value\", n.threshold AS \"threshold\", n.outcome AS \"outcome\",\n       n.work_order_id AS \"work order\"\nFROM anomalies AS n JOIN assets AS a ON a.asset_id = n.asset_id\nWHERE a.asset_code = '$compressor'\nORDER BY n.detected_at DESC",
+          "timeColumns": [
+            "time"
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      }
+    },
+    {
+      "id": 10,
+      "type": "table",
+      "title": "Work orders",
+      "description": "Work orders of this compressor, newest first. CM corrective, PM preventive, CBM condition-based.",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${DS_SQLITE}"
+      },
+      "gridPos": {
+        "x": 9,
+        "y": 22,
+        "w": 15,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${DS_SQLITE}"
+          },
+          "refId": "A",
+          "queryType": "table",
+          "queryText": "SELECT w.wo_id AS \"work order\", w.created_at AS \"created\", w.wo_type AS \"type\",\n       w.failure_code_id AS \"failure mode\", w.maintenance_activity AS \"activity\",\n       ROUND(w.downtime_h, 1) AS \"downtime (h)\", ROUND(w.cost, 0) AS \"cost (CHF)\"\nFROM work_orders AS w JOIN assets AS a ON a.asset_id = w.asset_id\nWHERE a.asset_code = '$compressor'\nORDER BY w.created_at DESC",
+          "rawQueryText": "SELECT w.wo_id AS \"work order\", w.created_at AS \"created\", w.wo_type AS \"type\",\n       w.failure_code_id AS \"failure mode\", w.maintenance_activity AS \"activity\",\n       ROUND(w.downtime_h, 1) AS \"downtime (h)\", ROUND(w.cost, 0) AS \"cost (CHF)\"\nFROM work_orders AS w JOIN assets AS a ON a.asset_id = w.asset_id\nWHERE a.asset_code = '$compressor'\nORDER BY w.created_at DESC",
+          "timeColumns": [
+            "time"
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      }
+    }
+  ]
+}
