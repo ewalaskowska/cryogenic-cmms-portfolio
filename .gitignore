@@ -7,3 +7,6 @@ data/history/sensor_readings.csv
 
 # personal SQL learning file, kept locally only
 sql/test_schema.sql
+
+# old versions of the documents, kept locally only
+old_docs/

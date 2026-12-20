@@ -1,7 +1,7 @@
 """Check of the maintenance interval M of strategy PM2 (bearing F1).
 
 PM2 renews the bearing at a fixed age M, or after a failure if it fails first. Common practice
-quotes preventive replacement at 30 000 to 50 000 h; the configuration takes M = 40 000 h. This
+quotes preventive replacement at 30 000 to 40 000 h; the configuration takes M = 40 000 h. This
 script checks that value in two ways, before the strategy comparison:
 
 1. 12-year compressor life (validation set): PM2 is simulated for every maintenance interval

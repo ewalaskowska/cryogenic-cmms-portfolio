@@ -1,0 +1,217 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Appendix&nbsp;A: F1 Bearing</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16/dist/contrib/auto-render.min.js"></script>
+<style>td.n{white-space:nowrap} h2,h3{break-after:avoid} div.fig,table{break-inside:avoid} h2{break-before:auto}</style>
+</head><body class="landscape">
+<h1 class="doc">Appendix&nbsp;A: F1 Bearing</h1>
+<div class="doc2">PHM (prognostics and health management): failure analysis, degradation modelling, health prognostics and maintenance optimization</div>
+<p class="sub">Part of the project “Data-driven CMMS for a Cryogenic Helium Plant”. Synthetic, generic system; all parameter values are assumptions unless a source is given.</p>
+
+<p>F1 (high vibration, bearing seizure of the screw compressors C1 and C2) is the failure mode on which the whole approach of the project is carried out, from the failure mechanism to the record in the CMMS. The failure modes F2 and F5 keep the historical policy of the plant (Appendices B and C), so F1 shows what the approach adds compared with it.</p>
+<table class="tight">
+<tr><th>Step</th><th>Question</th><th>Section</th><th>Code (src/f1_bearing)</th><th>Result</th></tr>
+<tr><td>1. Degradation model</td><td>How does a bearing degrade and how is it observed?</td><td>1</td><td><code>degradation_generator.py</code>, <code>train.py</code></td><td>Weibull life, gamma process, H1 with noise</td></tr>
+<tr><td>2. Model fit</td><td>Can the parameters be recovered from monitoring data?</td><td>2</td><td><code>fit_model.py</code></td><td><code>data/fit/f1_fit.csv</code></td></tr>
+<tr><td>3. Validation</td><td>Does the fitted model describe bearings not used in the fit?</td><td>2</td><td><code>validate_model.py</code></td><td><code>data/fit/f1_validation.*</code></td></tr>
+<tr><td>4. Prognostics</td><td>How much time is left after the alert?</td><td>3</td><td><code>rul.py</code></td><td><code>data/fit/f1_rul.*</code></td></tr>
+<tr><td>5. Maintenance optimization</td><td>Which strategy gives the lowest cost over the life of the compressor?</td><td>4, 5</td><td><code>pm2_optimization.py</code>, <code>strategy_optimization.py</code></td><td><code>data/strategy_comparison.csv</code>, <code>data/fit/f1_pm2_*</code></td></tr>
+<tr><td>6. CMMS</td><td>What is recorded?</td><td>6</td><td><code>generate_history.py</code>, <code>db.py</code></td><td>12-year history of C1 and C2 with the chosen strategy (CBM)</td></tr>
+</table>
+
+<h2>1. Degradation model</h2>
+<h3>1.1 Life of a new bearing</h3>
+<p>The failure time \(T_F\) of a new bearing is drawn from a Weibull distribution with scale \(\alpha\) and shape \(\beta\):</p>
+<div class="eq">\(\displaystyle F(t)=1-\exp\big[-(t/\alpha)^{\beta}\big],\qquad E[T_F]=\alpha\,\Gamma(1+1/\beta),\qquad L_{10}=\alpha\,(-\ln 0.9)^{1/\beta},\)</div>
+<p>where \(\Gamma(\cdot)\) is the gamma function and \(L_{10}\) is the time by which 10 % of the bearings have failed. The scale follows from the assumed mean life, \(\alpha=E[T_F]/\Gamma(1+1/\beta)\). Each bearing gets its own \(T_F\); this is the scatter of lives between bearings.</p>
+<h3>1.2 Hidden damage: gamma process</h3>
+<p>The hidden damage \(X(t)\) is described by a gamma process [5]: it accumulates in independent, non-negative increments that follow a gamma distribution with shape \(\gamma\) and rate \(\lambda\). The degradation is non-linear in time, so the shape is a function of time, \(\gamma\,u(t)\), and the increments are</p>
+<div class="eq">\(\displaystyle X(t+\Delta t)-X(t)\ \sim\ \mathrm{Gamma}\big(\gamma\,[u(t+\Delta t)-u(t)],\ \lambda\big),\qquad u(t)=\Big(\frac{t}{T_F}\Big)^{p},\quad u(0)=0,\ u(T_F)=1 .\)</div>
+<p>\(u(t)\) is the expected damage at time \(t\) relative to the failure level \(L\). The degradation exponent \(p\) sets the speed of the degradation: \(p=1\) is linear, a larger \(p\) is slow at first and fast close to \(T_F\). The mean of a gamma distribution is shape divided by rate and its coefficient of variation (CV) is \(1/\sqrt{\text{shape}}\), so</p>
+<div class="eq">\(\displaystyle E[X(t)]=\frac{\gamma\,u(t)}{\lambda}=L\,u(t),\qquad \mathrm{CV}(t)=\frac{1}{\sqrt{\gamma\,u(t)}} .\)</div>
+<p>At the end of life, \(u(T_F)=1\), the mean has to be \(L\) and the CV is the assumed one, hence \(\gamma=1/\mathrm{CV}^2\) and \(\lambda=\gamma/L\). The CV is larger earlier in life, where the shape is smaller. The bearing fails when the damage first reaches the failure level; since \(X(T_F)\) only has the mean \(L\), this happens close to \(T_F\) (a deviation of about 1 %).</p>
+<h3>1.3 Health indicator H1</h3>
+<p>H1 is the vibration velocity (RMS, mm/s): the healthy level plus the damage, read with a relative measurement noise,</p>
+<div class="eq">\(\displaystyle H_1(t)=h_0+X(t),\qquad \tilde H_1(t)=H_1(t)\,(1+\sigma\varepsilon),\quad \varepsilon\sim N(0,1).\)</div>
+<p>The levels are the zone boundaries of ISO 10816-3 [3] (assumed group 1, rigid foundation): healthy level 1.5 mm/s, alert level 4.5 mm/s (zone B/C) and failure level 7.1 mm/s (zone C/D), so \(L=7.1-1.5=5.6\) mm/s. The alert is reached at \(X=3.0\) mm/s, that is at \(t_a=T_F\,(3.0/5.6)^{1/p}\approx 0.956\,T_F\) for \(p=14\): the warning before the failure is about 4.4 % of the life of the bearing.</p>
+<h3>1.4 Parameter values</h3>
+<table>
+<tr><th>Parameter</th><th>Symbol</th><th class="n">Value</th><th>Basis</th></tr>
+<tr><td>Weibull shape</td><td>\(\beta\)</td><td class="n">1.5</td><td>Rolling-bearing life data: shape typically 1 to 2, 1.5 as the usual benchmark [1]</td></tr>
+<tr><td>Mean life</td><td>\(E[T_F]\)</td><td class="n">100 000 h</td><td>Assumption: order of magnitude of the bearing design life of screw compressors (above 100 000 h) [4], taken as the mean life</td></tr>
+<tr><td>Weibull scale, \(L_{10}\)</td><td>\(\alpha\), \(L_{10}\)</td><td class="n">110 773 h, 24 711 h</td><td>Derived; \(L_{10}\) is the life with 90 % reliability [2]</td></tr>
+<tr><td>Healthy, alert, failure level of H1</td><td>\(h_0\), –, –</td><td class="n">1.5, 4.5, 7.1 mm/s</td><td>ISO 10816-3 zone boundaries, assumed group 1, rigid foundation [3]</td></tr>
+<tr><td>Failure level of the damage</td><td>\(L\)</td><td class="n">5.6 mm/s</td><td>Derived: 7.1 − 1.5</td></tr>
+<tr><td>CV of the damage at \(T_F\)</td><td>CV</td><td class="n">10 %</td><td>Arbitrarily chosen</td></tr>
+<tr><td>Gamma process</td><td>\(\gamma\), \(\lambda\)</td><td class="n">100, 17.86 (mm/s)\(^{-1}\)</td><td>Derived from \(L\) and CV</td></tr>
+<tr><td>Degradation exponent</td><td>\(p\)</td><td class="n">14</td><td>Chosen so that the warning (≈ 4.4 % of the life) exceeds the lead time for almost all bearings</td></tr>
+<tr><td>Measurement noise</td><td>\(\sigma\)</td><td class="n">5 %</td><td>Arbitrarily chosen</td></tr>
+<tr><td>Lead time</td><td>–</td><td class="n">336 h</td><td>Assumption: two weeks to order the part and plan the shutdown</td></tr>
+</table>
+<p><b>Training, validation and test data.</b> The generator draws all random numbers from one seed, split into independent streams (<code>rng.py</code>): <i>train</i> (bearings run to failure, used to fit the model), <i>validation</i> (to choose or check the parameters of a policy), <i>test</i> (final comparison, never used for a choice) and <i>history</i> (the 12-year history of the CMMS). The history is one realization of the same model.</p>
+<h2>2. Model fit and validation</h2>
+<p>The parameters of the F1 model are estimated back from synthetic monitoring data, as they would be from field data, and the fitted model is checked on bearings not used in the fit. Code: <code>f1_bearing/fit_model.py</code> and <code>f1_bearing/validate_model.py</code>; results in <code>data/fit/</code>.</p>
+
+<h3>2.1 Data</h3>
+<p><b>Training set:</b> 500 bearings run from new to failure without maintenance (random stream <i>train</i>): the observed failure hour of each bearing and the monthly means of its hourly H1 readings (730 h per month). The monthly mean is used because this is the value the maintenance decisions (alert, CBM) are based on. <b>Validation set:</b> 500 further bearings from an independent random stream (<i>validation</i>), generated in the same way and never used in the fit.</p>
+
+<h3>2.2 Life of a bearing: Weibull</h3>
+<p>Every bearing of the training set fails, so the data are complete and the likelihood is the product of the Weibull densities of the observed lives \(t_1,\dots,t_n\). The location is fixed at zero (life counted from a new bearing) and \((\alpha,\beta)\) maximise</p>
+<div class="eq">\(\displaystyle \ell(\alpha,\beta)=\sum_{i=1}^{n}\Big[\ln\beta-\ln\alpha+(\beta-1)\ln\frac{t_i}{\alpha}-\Big(\frac{t_i}{\alpha}\Big)^{\beta}\Big].\)</div>
+<p>The 90 % confidence intervals come from a bootstrap: the fit is repeated on 1 000 samples drawn with replacement from the observed lives, and the 5th and 95th percentiles of the estimates are taken.</p>
+
+<h3>2.3 Healthy level and measurement noise</h3>
+<p>In the first four months of every bearing the damage is still zero, so the monthly means scatter only by the noise. The healthy level \(\hat h_0\) is their mean. A monthly mean averages 730 independent hourly readings, so its standard deviation is \(\sigma h_0/\sqrt{730}\), which gives \(\hat\sigma = s\,\sqrt{730}/\hat h_0\), where \(s\) is the standard deviation of the monthly means.</p>
+
+<h3>2.4 Degradation path: gamma process</h3>
+<p>The damage of bearing \(i\) in month \(k\) is \(x_{ik} = \bar H_{1,ik} - \hat h_0\), placed at the middle of the month in relative age \(r_{ik} = t_{ik}/T_{F,i}\) (the last month ends at the failure). Each bearing ages at its own pace \(1/T_{F,i}\), so the model is a gamma process with a unit-specific time scale; the distribution of the time scale follows from the Weibull. The increments between consecutive months are independent, with</p>
+<div class="eq">\(\displaystyle \Delta x_{ik}=x_{i,k+1}-x_{ik}\ \sim\ \mathrm{Gamma}\big(\gamma\,[\,r_{i,k+1}^{\,p}-r_{ik}^{\,p}\,],\ \lambda\big),\)</div>
+<p>and \((p,\gamma,\lambda)\) maximise the sum of the log-densities of the gamma distribution over all increments (Nelder–Mead on the logarithms of the parameters, so that they stay positive). The failure level follows as \(\hat L=\hat\gamma/\hat\lambda\).</p>
+<p><b>Which increments are used.</b> With \(p\approx 14\) the expected damage at 80 % of the life is below 5 % of \(L\); the monthly increments there are smaller than the noise of the monthly mean and can be negative, which a gamma distribution does not allow. The share of negative increments falls quickly with the relative age:</p>
+<table style="width:auto;margin:6px auto"><tr><th>Increments used from relative age</th><th class="n">0.70</th><th class="n">0.80</th><th class="n">0.85</th><th class="n">0.90</th></tr>
+<tr><td>Share of non-positive increments</td><td class="n">9 %</td><td class="n">2.1 %</td><td class="n">0.6 %</td><td class="n">0.09 %</td></tr></table>
+<p>The fit uses the increments from \(r = 0.85\) on: 9 767 increments, after leaving out 61 non-positive ones. This keeps the part of the path where the alert is raised and drops the part dominated by noise.</p>
+
+<h3>2.5 Results</h3>
+<div class="cols"><div style="flex:1"><table>
+<tr><th>Parameter</th><th>Symbol</th><th class="n">Assumed</th><th class="n">Estimated</th><th class="n">90 % CI</th></tr>
+<tr><td>Weibull shape</td><td>\(\beta\)</td><td class="n">1.5</td><td class="n">1.467</td><td class="n">1.384 – 1.560</td></tr>
+<tr><td>Weibull scale</td><td>\(\alpha\)</td><td class="n">110 773 h</td><td class="n">102 947 h</td><td class="n">97 620 – 108 217 h</td></tr>
+<tr><td>Healthy level of H1</td><td>\(h_0\)</td><td class="n">1.5 mm/s</td><td class="n">1.500 mm/s</td><td class="n">–</td></tr>
+<tr><td>Measurement noise</td><td>\(\sigma\)</td><td class="n">5 %</td><td class="n">4.99 %</td><td class="n">–</td></tr>
+<tr><td>Degradation exponent</td><td>\(p\)</td><td class="n">14</td><td class="n">13.81</td><td class="n">–</td></tr>
+<tr><td>Gamma process, shape</td><td>\(\gamma\)</td><td class="n">100</td><td class="n">156.6</td><td class="n">–</td></tr>
+<tr><td>Gamma process, rate</td><td>\(\lambda\)</td><td class="n">17.86 (mm/s)\(^{-1}\)</td><td class="n">27.96 (mm/s)\(^{-1}\)</td><td class="n">–</td></tr>
+<tr><td>Failure level of the damage</td><td>\(L=\gamma/\lambda\)</td><td class="n">5.6 mm/s</td><td class="n">5.60 mm/s</td><td class="n">–</td></tr>
+</table>
+
+
+</div><div class="fig" style="flex:1.15"><img src="../data/fit/f1_validation.png"><div class="cap">Figure: validation of the fitted F1 model on 500 independent bearings. Left: empirical distribution function of the validation lives with the fitted and the assumed Weibull. Right: monthly damage of the validation bearings against the relative age, with the median and the 90 % interval of the fitted (\(\gamma\) = 157) and the assumed (\(\gamma\) = 100) gamma process.</div></div></div>
+<p>The healthy level, the noise, the exponent and the failure level are recovered almost exactly. The Weibull shape is within 2 % of the assumed value. The scale is 7 % low and the assumed value lies just outside the interval; the drawn lives of this training set alone give the same scale (102 956 h), so the difference is the sampling variability of 500 lives with a coefficient of variation of about 0.68, not an error of the method. \(\hat\gamma\) is clearly larger than 100: see the interpretation below.</p>
+<h3>2.6 Validation</h3>
+<div class="cols" style="break-inside:avoid"><div style="flex:1">
+<p><b>1. Life.</b> L10, median and mean of the 500 validation lives against the fitted and the assumed Weibull:</p>
+<table style="width:100%"><tr><th>Life (h)</th><th class="n">Validation</th><th class="n">Fitted</th><th class="n">Assumed</th></tr>
+<tr><td>L10</td><td class="n">30 728</td><td class="n">22 204</td><td class="n">24 711</td></tr>
+<tr><td>Median</td><td class="n">88 120</td><td class="n">80 189</td><td class="n">86 760</td></tr>
+<tr><td>Mean</td><td class="n">103 205</td><td class="n">93 197</td><td class="n">100 000</td></tr></table>
+<p>The validation sample came out above the assumed model and the training sample below it. Both are within the scatter expected for 500 lives; the fitted model is conservative (shorter lives) by about 7 %.</p>
+</div><div style="flex:1">
+<p><b>2. Damage path.</b> For each monthly value of the validation bearings, the model gives a 90 % interval of the damage at that relative age, between the 5th and 95th percentile of \(\mathrm{Gamma}(\gamma r^{p},\lambda)\).</p>
+<table style="width:100%"><tr><th>Relative age</th><th class="n">Values</th><th class="n">Fitted (\(\gamma\)=157)</th><th class="n">Assumed (\(\gamma\)=100)</th></tr>
+<tr><td>0.85 – 0.90</td><td class="n">3 532</td><td class="n">86.8 %</td><td class="n">94.6 %</td></tr>
+<tr><td>0.90 – 0.95</td><td class="n">3 532</td><td class="n">89.2 %</td><td class="n">95.6 %</td></tr>
+<tr><td>0.95 – 1.00</td><td class="n">3 800</td><td class="n">97.6 %</td><td class="n">99.4 %</td></tr></table>
+<p>If the model describes the scatter of the paths correctly, about 90 % of the observed values lie inside.</p>
+</div></div>
+
+<h3>2.7 Interpretation</h3>
+<ol>
+<li><b>\(\hat\gamma\) is the effective parameter for monthly means.</b> At a given relative age the coefficient of variation of the damage is \(1/\sqrt{\gamma r^{p}}\): a larger \(\gamma\) means a smaller scatter between bearings. The monthly mean averages the damage over the month, which smooths the jumps of the hourly process, so the monthly means scatter less than the hourly values and the fit gives \(\hat\gamma\approx 157\) instead of 100 (CV at failure 8 % instead of 10 %). On the validation data the fitted model gives close to 90 % coverage, while the assumed \(\gamma=100\) gives too wide intervals (about 95 %). Alert, CBM and the remaining useful life all work on monthly means, so \(\hat\gamma\) is the right parameter for them and no correction is applied. A correction would be needed only to recover the hourly process itself (e.g. by indirect inference or a state-space model).</li>
+<li><b>End of life.</b> Above \(r = 0.95\) the coverage of both models is well above 90 %. This is a consequence of measuring the relative age against the observed failure: at failure the damage is by definition close to \(L\), so all paths are pinned to \(L\) as \(r\to 1\). This part of the check says nothing about the quality of a prediction, where the failure time is not known.</li>
+<li><b>Life.</b> With 500 failures the Weibull parameters carry an uncertainty of about ±5 to 6 %. The shape, which decides how the failure rate grows with age, is well determined.</li>
+</ol>
+
+
+
+
+<h2>3. Remaining useful life at the alert</h2>
+<p>At the alert the CBM strategy orders a bearing and plans a shutdown. The remaining useful life (RUL) says how much time is left for this, as a distribution and not as one number. Code: <code>f1_bearing/rul.py</code>; results in <code>data/fit/f1_rul.csv</code> (one row per test bearing). All parameters come from the fit on the training data.</p>
+
+<h3>3.1 Alert time and evidence</h3>
+<p>The alert time \(t_a\) is the end of the first month whose mean of H1 is at or above 4.5 mm/s; at \(t_a\) the bearing is still running and its failure time \(T_F\) is unknown. The evidence is the damage \(x_k=\bar H_{1,k}-\hat h_0\) in the last six months up to the alert, placed at the middle of each month \(t_k\). Earlier months carry almost no information, because their damage is below the noise of the monthly mean.</p>
+
+<h3>3.2 Bayes' theorem for the failure time</h3>
+<p>Two sources of knowledge about the same bearing are combined. The Weibull life describes the whole population of bearings; the gamma process describes how the observed path of this bearing would look for a given failure time. For each candidate failure time \(T_x\) on a grid after the alert (4 000 points from \(t_a\) to \(1.5\,t_a\)):</p>
+<div class="eq">\(\displaystyle P(T_F=T_x\mid \text{data})\ \propto\ \underbrace{P(\text{data}\mid T_F=T_x)}_{\text{gamma process: this bearing}}\ \cdot\ \underbrace{f(T_x)}_{\text{Weibull: population}},\qquad T_x>t_a .\)</div>
+<p><b>Likelihood.</b> If the bearing fails at \(T_x\), month \(k\) lies at the relative age \(r_k=t_k/T_x\), and by the independent increments of the gamma process</p>
+<div class="eq">\(\displaystyle P(\text{data}\mid T_F=T_x)=g\big(x_1;\ \hat\gamma\,r_1^{\hat p},\ \hat\lambda\big)\ \prod_{k=1}^{5} g\big(x_{k+1}-x_k;\ \hat\gamma\,[\,r_{k+1}^{\hat p}-r_k^{\hat p}\,],\ \hat\lambda\big),\)</div>
+<p>where \(g(\,\cdot\,;\text{shape},\text{rate})\) is the gamma density. It answers the question: if this bearing failed at \(T_x\), how probable would the observed vibration path be? A candidate too far ahead predicts tiny increments where large ones are observed; a candidate too close predicts large increments where smaller ones are observed; both get a low likelihood. Values that are not above zero are noise and are left out, as in the fit.</p>
+<p><b>Prior.</b> \(f(T_x)\) is the fitted Weibull density: how common such a life is among all bearings. The condition that the bearing has survived to the alert is the grid itself (\(f=0\) for \(T_x\le t_a\)); dividing by the reliability \(R(t_a)\) is a constant that disappears in the normalisation. Over the narrow window after the alert the Weibull density changes little, so the path decides; the Weibull matters when the evidence is weak.</p>
+<p><b>Posterior and RUL.</b> The products are normalised to sum to one, which gives the distribution of the failure time of this bearing given what has been observed. Since \(\mathrm{RUL}=T_F-t_a\), the same distribution on an axis shifted to start at the alert is the distribution of the RUL. From its cumulative distribution: the median, the 80 % interval (10th to 90th percentile) and the probability of a failure within the lead time, \(P(\mathrm{RUL}<336\ \mathrm{h})\), which turns the alert into a decision with a quantified risk.</p>
+
+<h3>3.3 Theoretical model RUL: mean path (reference)</h3>
+<p>The reference uses only the age at the alert and assumes that the bearing follows the mean degradation path \(E[X]=L\,(t/T_F)^{p}\). The alert at \(X=3.0\) mm/s is then reached at \(t_a=T_F\,(3.0/\hat L)^{1/\hat p}\approx 0.956\,T_F\), so the RUL is a fixed fraction \(c\approx 4.4\,\%\) of the life, or \(\mathrm{RUL}=t_a\,c/(1-c)\approx 4.6\,\%\) of the age at the alert. It ignores how fast the damage of this particular bearing grows.</p>
+
+<h3>3.4 Results on the test data</h3>
+<p>500 new bearings from the independent <i>test</i> stream, run to failure, so the true RUL is known. 471 of them give an alert before the failure (true RUL from 14 h to 24 758 h, median 3 384 h).</p>
+<div class="cols" style="justify-content:space-evenly;align-items:flex-start;gap:24px"><div style="width:574px"><table>
+<tr><th>Measure of interest</th><th class="n">Bayes observed RUL</th><th class="n">Theoretical model RUL</th></tr>
+<tr><td>Mean absolute error</td><td class="n">534 h</td><td class="n">952 h</td></tr>
+<tr><td>Median relative error</td><td class="n">12.0 %</td><td class="n">28.5 %</td></tr>
+<tr><td>Coverage of the 80 % interval</td><td class="n">91.1 %</td><td class="n">–</td></tr>
+<tr><td>Failure within the lead time: predicted (mean)</td><td class="n">4.0 %</td><td class="n">–</td></tr>
+<tr><td>Failure within the lead time: observed</td><td class="n">2.8 %</td><td class="n">2.8 %</td></tr>
+</table><div class="fig" style="margin:6px auto;width:574px"><img src="../data/fit/f1_rul.png" style="height:215px;width:auto"><div class="cap">Figure: left, predicted against true RUL for the test bearings (Bayes observed RUL with its 80 % interval, theoretical model RUL); right, the distribution of the RUL of one test bearing with the true RUL, the theoretical model RUL and the lead time.</div></div></div><div style="width:330px"><table>
+<tr><th>Months of evidence</th><th class="n">3</th><th class="n">6</th><th class="n">12</th><th class="n">24</th></tr>
+<tr><td>Median relative error</td><td class="n">11.8 %</td><td class="n">12.0 %</td><td class="n">12.3 %</td><td class="n">13.3 %</td></tr>
+<tr><td>Coverage of the 80 % interval</td><td class="n">90.2 %</td><td class="n">91.1 %</td><td class="n">90.2 %</td><td class="n">85.1 %</td></tr>
+</table><div class="fig" style="margin:6px auto;width:300px"><img src="figures/f1_rul_error.png" style="height:215px;width:auto"><div class="cap">Figure: distribution of the relative error of the RUL forecast over the 471 test bearings with an alert, with the medians: updated with the vibration path of the bearing (Bayes) against the mean path only (theoretical model).</div></div></div></div>
+<h3>3.5 Interpretation</h3>
+<ol>
+<li><b>The observed path cuts the error by more than half (2.4×).</b> Using the path of the bearing instead of the mean path reduces the median relative error from 28.5 % to 12 % of the true RUL. A bearing whose damage grows fast is ageing fast and gets a short RUL, and the other way round.</li>
+<li><b>The intervals are conservative.</b> The 80 % interval contains the true RUL in 91 % of the bearings, and the risk of a failure within the lead time is overestimated (4.0 % against 2.8 %). For maintenance this is the safe side. The cause was not investigated in this project; likely candidates are the effective \(\hat\gamma\) of the monthly means and the treatment of the increments of monthly means as independent. A calibration of the interval width on the validation data would be the next step.</li>
+<li><b>The result does not depend on the length of the evidence.</b> Three to twelve months give the same quality; the information is in the last months before the alert.</li>
+<li><b>29 bearings (5.8 %) give no warning.</b> They fail in the same month in which the monthly mean first reaches the alert. Their lives are short (median 10 218 h against 87 166 h for all test bearings): the warning of about 4.4 % of the life is then shorter than one month, and the monthly mean reacts too late. A shorter averaging window or an alert on the trend would help these bearings.</li>
+</ol>
+
+
+<h2>4. Maintenance strategies and their comparison</h2>
+<p>Four strategies are compared for the bearing of one compressor over the system lifetime of 12 years (105 120 h). Code: <code>f1_bearing/maintenance_policy.py</code> and <code>f1_bearing/strategy_optimization.py</code>; results in <code>data/strategy_comparison.csv</code>.</p>
+<table class="tight">
+<tr><th>Strategy</th><th>What is done</th><th>Role in the comparison</th></tr>
+<tr><td><b>CM</b> Corrective</td><td>The bearing is replaced after it fails.</td><td>Reference: run to failure</td></tr>
+<tr><td><b>PM1</b> Service</td><td>Yearly service (lubrication, oil and filter) in the planned shutdown, replacement after a failure. The service is imperfect: it slows the ageing (the effective age grows 30 % slower in the second year after the installation and 50 % slower later), it does not renew the bearing.</td><td>Historical policy of the plant</td></tr>
+<tr><td><b>PM2</b> Planned replacement</td><td>Replacement at a fixed age M = 40 000 h in the planned shutdown, or after a failure if it comes first; no service. M is the common-practice value: preventive replacement is quoted at 30 000 to 40 000 h [4]. The value is checked in section 5.</td><td>Does replacement alone do better than service alone?</td></tr>
+<tr><td><b>CBM</b> Condition-based</td><td>Yearly service as in PM1, plus monitoring of H1. When the monthly mean of H1 reaches 4.5 mm/s, a bearing is ordered and replaced after the lead time (336 h); a failure within the lead time is repaired as in CM.</td><td>The approach of the project</td></tr>
+</table>
+<p><b>Costs (CHF, assumptions).</b> Bearing 5 000; planned replacement 8 h at 1 000/h; service 5 h at 250/h; monitoring 1 000 per year (12 000 over the system lifetime, CBM only). After a failure the crew arrives fast in 30 % of the cases (4 000/h, repair finished within 72 h) and slowly in 70 % (2 000/h, waiting 72 to 168 h); the repair work is lognormal with a mean of 10 h. Downtime, the cost of a stopped compressor (reduced cooling capacity or lost redundancy), is 7 000 per day; a downtime longer than 72 h quenches the cold load, with a one-off penalty of 100 000. Planned work in the yearly shutdown causes no downtime; a CBM replacement does, because it follows the readings and not the shutdown calendar.</p>
+<p><b>Simulation.</b> Each strategy is run on 500 realizations of the test set. Realization \(i\) of every strategy starts from the same first bearing and the same random stream (common random numbers), so the differences between the strategies come from the strategies and not from the luck of the draw.</p>
+<table style="width:auto;margin:6px auto">
+<tr><th>Strategy</th><th class="n">Mean cost (CHF)</th><th class="n">± SE</th><th class="n">Bearings</th><th class="n">Failures</th><th class="n">Planned replacements</th><th class="n">Services</th><th class="n">Quenches</th><th class="n">Downtime (h)</th><th class="n">Availability</th></tr>
+<tr><td>CM</td><td class="n">97 371</td><td class="n">5 182</td><td class="n">1.75</td><td class="n">0.75</td><td class="n">0</td><td class="n">0</td><td class="n">0.53</td><td class="n">77</td><td class="n">0.99927</td></tr>
+<tr><td>PM1</td><td class="n">59 422</td><td class="n">3 709</td><td class="n">1.35</td><td class="n">0.35</td><td class="n">0</td><td class="n">10.97</td><td class="n">0.24</td><td class="n">36</td><td class="n">0.99966</td></tr>
+<tr><td>PM2 (M = 40 000 h)</td><td class="n">93 396</td><td class="n">4 561</td><td class="n">3.30</td><td class="n">0.52</td><td class="n">1.78</td><td class="n">0</td><td class="n">0.37</td><td class="n">55</td><td class="n">0.99948</td></tr>
+<tr><td><b>CBM</b></td><td class="n"><b>39 779</b></td><td class="n">1 723</td><td class="n">1.37</td><td class="n">0.07</td><td class="n">0.29</td><td class="n">10.97</td><td class="n">0.06</td><td class="n">10</td><td class="n">0.99990</td></tr>
+</table>
+<p class="fig">Means per compressor over 12 years, 500 test realizations; SE is the standard error of the mean cost. The CBM cost includes the 12 000 CHF of monitoring.</p>
+<h3>4.1 Interpretation</h3>
+<ol>
+<li><b>The quench decides the cost.</b> In CM a failure costs on average about 130 000 CHF, most of it the quench penalty, because in 70 % of the failures the crew arrives after 72 h. Every strategy is therefore judged by how many failures it avoids: 0.75 per compressor life in CM, 0.07 in CBM.</li>
+<li><b>Service beats replacement.</b> PM1 is 39 % cheaper than CM; PM2 only 4 %, within the statistical error. The service slows the ageing of every bearing, while the replacement at a fixed age throws away bearings that would have run much longer and still leaves 0.52 failures per compressor life, against 0.75 in CM.</li>
+<li><b>CBM is the cheapest</b>, 59 % below CM and 33 % below PM1, with 99.99 % availability, even with 12 000 CHF of monitoring. The alert turns almost every failure into a planned replacement; the failures that remain are bearings whose warning is shorter than the lead time (section 3, point 4).</li>
+<li><b>Monitoring pays off up to about 2&nbsp;600 CHF per year.</b> The monitoring cost only adds to the cost of CBM, so CBM stays cheaper than PM1 as long as monitoring costs less than about 2&nbsp;600 CHF per year, 2.6 times the assumed 1&nbsp;000 CHF.</li>
+</ol>
+
+<h2>5. Check of the replacement interval of PM2</h2>
+<p>PM2 uses the common-practice interval M = 40 000 h. Before PM2 enters the comparison, this value is checked in two ways (<code>f1_bearing/pm2_optimization.py</code>, results in <code>data/fit/f1_pm2_optimization.csv</code> and <code>f1_pm2_age_replacement.csv</code>):</p>
+<ol>
+<li><b>12-year compressor life</b> (validation set, 500 realizations): PM2 is simulated for every M from 30 000 to 100 000 h in steps of 5 000 h (100 000 h is the design life of the bearings), all on the same realizations.</li>
+<li><b>Steady state</b> (age replacement model): the long-run cost of an endless chain of bearings,
+<div class="eq">\(\displaystyle C(M)=\frac{C_p\,R(M)+C_f\,F(M)}{\int_0^{M}R(t)\,\mathrm{d}t}\times 105\,120\ \mathrm{h},\)</div>
+with \(R\) and \(F\) from the fitted Weibull (\(\hat\beta\) = 1.467, \(\hat\alpha\) = 102 947 h), \(C_p\) ≈ 13 000 CHF the cost of a planned replacement and \(C_f\) ≈ 131 000 CHF the cost of a failure (repair, downtime, expected quench), both taken from the simulation.</li>
+</ol>
+<div class="fig"><img src="../data/fit/f1_pm2_optimization.png" style="height:215px;width:auto"><div class="cap">Figure: left, 12-year life on the validation set: probability that a bearing fails before M (fitted Weibull) and mean cost of PM2 with its 95 % interval. Right, steady-state age replacement: preventive, corrective and total cost against M, up to 200 000 h.</div></div>
+<h3>5.1 Results</h3>
+<ol>
+<li><b>In the 12-year life the interval hardly matters.</b> The probability that a bearing fails before its replacement grows from 15 % (M = 30 000 h) to 62 % (M = 100 000 h), but the mean cost stays between 92 000 and 101 000 CHF. The lowest cost, 92 034 CHF at 55 000 h, is 2.6 % below the cost at 40 000 h (94 527 CHF), less than the statistical error of either value. A shorter M pays for more bearings, a longer M for more failures, and the two almost cancel.</li>
+<li><b>In the steady state the optimum is the common-practice value.</b> The total cost has a clear minimum at M = 40 000 h (about 113 000 CHF per 105 120 h, against about 148 000 CHF for run to failure).</li>
+<li><b>Why the two differ.</b> The 12-year life starts with a new bearing and uses about one bearing life (mean 93 000 h), so a bearing with \(\beta\) &gt; 1 rarely fails early and the system never reaches the steady state; a replacement shortly before the end of the system lifetime is also wasted. The steady state describes a fleet of compressors over many lifetimes.</li>
+</ol>
+<div class="box"><b>Conclusion.</b> The common-practice interval of 40 000 h is confirmed and kept in the comparison. Tuning the interval changes the cost of PM2 by a few percent; changing the type of strategy changes it by up to 59 %. The effort goes into the choice of the strategy, not into the tuning of a policy that cannot compete.</div>
+
+<h2>6. From the analysis to the CMMS</h2>
+<p>CBM has the lowest mean cost, so the 12-year history of the CMMS runs CBM for F1 (<code>generate_history.py</code> reads the choice from the comparison). The history of the two compressors is one realization from the independent <i>history</i> stream: both bearings received 11 yearly services, C1 had one condition-based replacement after an alert and no failure, C2 none. F1 costs 42&nbsp;800 CHF in the history (without the 24&nbsp;000 CHF of monitoring of both compressors), 8&nbsp;% of the maintenance cost of the plant; F2 and F5, still on the historical policy, account for the rest (Appendices B and C).</p>
+<p><b>Future work.</b> A sensitivity analysis of the conclusions to the assumed parameters (in particular \(\beta\), the costs of a failure and the quench penalty). One sensitivity is given in section 4: the monitoring cost up to which CBM pays off.</p>
+
+<h2>References</h2>
+<ol class="refs">
+<li>Vlcek, B. L., Hendricks, R. C., Zaretsky, E. V., Determination of rolling-element fatigue life from computer generated bearing tests, NASA/TM-2003-212186 (NTRS 20030093532), 2003: Weibull slope of 1.5 for rolling-element bearings.</li>
+<li>ISO 281:2007, Rolling bearings: dynamic load ratings and rating life.</li>
+<li>ISO 10816-3:2009, Mechanical vibration: evaluation of machine vibration by measurements on non-rotating parts, industrial machines above 15 kW (withdrawn in 2022, revised by ISO 20816-3).</li>
+<li>Bitzer, SW-110, inspection and replacement intervals for screw compressors: roller bearings designed for more than 100 000 h; Bitzer Green Point, preventive maintenance: replacement of the wear-part kits, including the roller bearing kit, at 30 000 to 40 000 h.</li>
+<li>van Noortwijk, J. M. (2009). A survey of the application of gamma processes in maintenance. Reliability Engineering &amp; System Safety 94(1), 2–21.</li>
+</ol>
+<script>renderMathInElement(document.body,{delimiters:[{left:"\\(",right:"\\)",display:false}]});</script>
+</body></html>

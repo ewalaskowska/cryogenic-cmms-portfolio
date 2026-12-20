@@ -274,7 +274,7 @@ def pm2_strategy(path, rng, replacement_age_h=F.F1_PM2_REPLACEMENT_AGE_H):
 
     replacement_age_h is the maintenance interval M, counted from the installation of each
     bearing; the default is the common-practice value of the configuration (pm2_optimization.py
-    searches for the best M)."""
+    checks it against other intervals)."""
 
     maintenance_reports = []                                   # all work orders of this realization
     bearings = []                                              # all bearings installed in this realization

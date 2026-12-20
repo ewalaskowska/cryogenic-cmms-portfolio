@@ -1,0 +1,57 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Appendix&nbsp;B: F2 Shaft seal</title>
+<link rel="stylesheet" href="style.css"></head><body class="landscape">
+<h1 class="doc">Appendix&nbsp;B: F2 Shaft seal</h1>
+<div class="doc2">Degradation model, historical maintenance policy and its result in the CMMS history</div>
+<p class="sub">Part of the project “Data-driven CMMS for a Cryogenic Helium Plant”. Synthetic, generic system; all parameter values are assumptions unless a source is given.</p>
+
+<p>F2 (external helium and oil leakage at the shaft seal of C1 and C2) runs in the CMMS history with the historical policy of the plant: replacement at a fixed age and after a failure. The model and the policy are specified here; the failure mechanism and the choice of the health indicator H3 are given in <i>Reliability analysis</i>. Unlike F1 (Appendix A), F2 is not taken through model fit, prognostics and strategy optimization; the history shows what this policy costs and where the next step would be. Code: <code>src/f2_seal/</code>, parameters in <code>src/config/config_f2.py</code>.</p>
+
+<h2>1. Degradation model</h2>
+<p><b>Random life with a deterministic path.</b> The life of a new seal <i>T</i> is drawn from a Weibull distribution with shape β = 2 (ageing: hardening of the elastomers, wear of the sealing faces) and mean 44 000 h, so the scale is α = 44 000 / Γ(1.5) ≈ 49 650 h. Within its life the leak rate grows linearly with the age of the seal, from the background loss of the other connections to the failure level at <i>T</i>:</p>
+<p class="eq">leak(<i>a</i>) = 0.05 + (0.5 − 0.05) · <i>a</i> / <i>T</i> &nbsp; kg/day, &nbsp; 0 ≤ <i>a</i> ≤ <i>T</i>.</p>
+<p>The only random quantity of a seal is its life <i>T</i>: every seal follows a straight line, but each with its own slope. There are no random increments within a life, so nothing is fitted to increments, unlike F1. The reason is the indicator: H3 is one value per day from the mass balance of the buffer tank, noisy and with the background loss in it, so it cannot resolve the small increments of the leak (<i>Reliability analysis</i>, F2).</p>
+<p><b>Health indicator H3.</b> The daily helium inventory loss rate is the leak rate plus a normal measurement noise with a standard deviation of 0.02 kg/day.</p>
+<p><b>Helium lost.</b> The leak above the background grows linearly, so the helium lost by a seal from new to the age <i>a</i> is the area of a triangle, (0.5 − 0.05) · <i>a</i>² / (2<i>T</i>), with the times in days. After a failure the compressor keeps running at the failure leak rate until the crew arrives, and this helium is added.</p>
+<div class="cols" style="align-items:flex-start;gap:24px"><div style="flex:1"><table>
+<tr><th>Parameter</th><th class="n">Value</th><th>Basis</th></tr>
+<tr><td>Weibull shape β</td><td class="n">2.0</td><td>Assumption: ageing (β &gt; 1)</td></tr>
+<tr><td>Mean life of a seal</td><td class="n">44 000 h (about 5 years)</td><td>Assumption</td></tr>
+<tr><td>Background loss, failure level of H3</td><td class="n">0.05, 0.5 kg/day</td><td>Arbitrarily chosen</td></tr>
+<tr><td>Noise of a daily H3 reading</td><td class="n">0.02 kg/day</td><td>Arbitrarily chosen (coarse mass balance)</td></tr>
+<tr><td>Price of helium</td><td class="n">200 CHF/kg</td><td>Assumption within the 2026 market range of about 100 to 330 USD/kg for bulk helium [2], [3]</td></tr>
+</table></div><div class="fig" style="width:380px;margin:0"><img src="figures/f2_helium_lost.png" style="height:240px;width:auto"><div class="cap">Figure: helium lost through one seal against its age, for a short, a typical and a long seal life (10th, 50th and 90th percentile of the Weibull life), up to the failure of the seal. With the planned replacement at 35 000 h the long seals are replaced before they reach their failure.</div></div></div>
+
+<h2>2. Maintenance policy in the history (PM)</h2>
+<p>The seal is replaced at the age of 35 000 h in the planned shutdown of the plant, without downtime; screw compressor manufacturers recommend replacing the shaft seal after 20 000 to 40 000 h [1]. If the leak reaches the failure level before, the seal has failed: the compressor keeps running (the leak removes helium, it does not stop the machine), the workshop crew arrives within a week (uniform, 0 to 168 h), and the compressor stops only for the replacement itself (6 h). A replacement renews the seal completely.</p>
+<table>
+<tr><th>Cost item</th><th class="n">Value (CHF)</th><th>Basis</th></tr>
+<tr><td>Seal kit</td><td class="n">1 000</td><td>Assumption: about one fifth of the bearings of F1</td></tr>
+<tr><td>Replacement work</td><td class="n">6 h × 1 000/h</td><td>Assumption: own workshop crew</td></tr>
+<tr><td>Downtime</td><td class="n">7 000 per day</td><td>As in F1</td></tr>
+<tr><td>Helium lost</td><td class="n">200 per kg</td><td>Section 1</td></tr>
+</table>
+
+<h2>3. Result in the CMMS history</h2>
+<table>
+<tr><th>Compressor</th><th class="n">Work orders</th><th class="n">Failures (CM)</th><th class="n">Planned (PM)</th><th class="n">Downtime (h)</th><th class="n">Cost (CHF)</th><th class="n">of which helium</th></tr>
+<tr><td>C1</td><td class="n">5</td><td class="n">4</td><td class="n">1</td><td class="n">24</td><td class="n">220 110</td><td class="n">178 110</td></tr>
+<tr><td>C2</td><td class="n">3</td><td class="n">1</td><td class="n">2</td><td class="n">6</td><td class="n">125 285</td><td class="n">102 535</td></tr>
+<tr><td><b>F2 total</b></td><td class="n">8</td><td class="n">5</td><td class="n">3</td><td class="n">30</td><td class="n"><b>345 395</b></td><td class="n">280 645 (81 %)</td></tr>
+</table>
+<p class="fig">One 12-year realization from the independent <i>history</i> stream (<code>data/powerbi/v_costs.csv</code>).</p>
+<h3>Interpretation</h3>
+<ol>
+<li><b>F2 is the largest cost item of the CMMS history</b>: 61 % of the maintenance cost of the history, and C1-F2 alone 39 % (bad actors page of the dashboard). It is not the most frequent work: with 8 work orders it has the fewest of the three modelled modes (23 for F1, 25 for F5), so a ranking by workload would put it last.</li>
+<li><b>The cost is helium, not repair work.</b> 81 % of the F2 cost is helium lost through the leak. The repair itself (seal and 6 h of work) costs 7 000 CHF and causes little downtime, because the compressor keeps running.</li>
+<li><b>The fixed age does not prevent the failures.</b> With β = 2 and a mean life of 44 000 h, a seal fails before 35 000 h with a probability of 39 %, so about four seals in ten fail before their planned replacement. C1 had four failures in 12 years: one realization, partly bad luck, but consistent with this probability.</li>
+<li><b>The helium lost grows with the square of the age</b> of the seal, so the old seals are the expensive ones, whether they fail or not. The effort belongs to the leak path and its earlier detection: a replacement triggered by H3 crossing a threshold (CBM), or a direct local measurement at the seal (helium sniffer, seal oil consumption), which sees the seal much better than the mass balance of the whole loop (<i>Reliability analysis</i>, F2).</li>
+</ol>
+<p><b>Next step (not done in this project).</b> Take F2 through the same steps as F1: fit of the life and the leak path from H3, and a comparison of the fixed-age policy with a CBM policy on H3, including the cost of the helium.</p>
+
+<h2>References</h2>
+<ol class="refs">
+<li>Bitzer, technical information on screw compressors (SW-110): replacement of the shaft seal after 20 000 to 40 000 h.</li>
+<li>Procurement Resource, Helium price trend analysis 2026: about 164 to 332 USD/kg in Q2 2026 (USA, Germany, China).</li>
+<li>IMARC Group, Bulk helium price report, 2026 edition: about 100 to 280 USD/kg (103 000 to 282 000 USD per tonne) in the first half of 2026.</li>
+</ol>
+</body></html>

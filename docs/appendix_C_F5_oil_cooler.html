@@ -1,0 +1,91 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Appendix&nbsp;C: F5 Oil cooler</title>
+<link rel="stylesheet" href="style.css"><style>td, th { padding-top: 2px; padding-bottom: 2px; } h2,h3{break-after:avoid} body{line-height:1.42} ol.refs{font-size:7.6pt; margin-top:2px} h2{margin-top:8px}</style>
+</head><body class="landscape">
+<h1 class="doc">Appendix&nbsp;C: F5 Oil cooler</h1>
+<div class="doc2">Degradation model, historical maintenance policy and anomaly detection on two health indicators</div>
+<p class="sub">Part of the project “Data-driven CMMS for a Cryogenic Helium Plant”. Synthetic, generic system; all parameter values are assumptions unless a source is given.</p>
+
+<p>F5 (high discharge temperature from fouling of the oil cooler of C1 and C2) runs in the CMMS history with the historical policy of the plant: cleaning once a year and after a trip. Both health indicators of <i>Reliability analysis</i> are generated, the measured discharge temperature H4 and the derived oil cooler approach temperature H5, and five anomaly detection methods are compared on them. Code: <code>src/f5_cooler/</code>, parameters in <code>src/config/config_f5.py</code>, results in <code>data/fit/f5_anomaly*</code>.</p>
+
+<h2>1. Degradation model</h2>
+<p><b>Random life with a deterministic path.</b> The deposit <i>D</i> on the cooling-water side is counted as a fraction of the failure level (0 clean, 1 trip). In every cycle, from one cleaning to the next, it grows linearly at the rate 1/<i>T</i>, where <i>T</i>, the time from a clean cooler to the failure level, is drawn anew for each cycle from a Weibull distribution with shape β = 2.5 and mean 2.5 years. The deposit grows slowly and steadily, because it depends mainly on the quality of the cooling water, so the scatter between cycles matters more than the fluctuations within a cycle; there are no random increments to fit, unlike F1. Cleaning is imperfect: 30 % of the deposit remains, so the next cycle starts higher and, at the same rate, reaches the limit earlier.</p>
+<p><b>Health indicators</b>, hourly, both linear in the deposit:</p>
+<ul>
+<li><b>H5, oil cooler approach temperature</b> (oil temperature after the cooler minus cooling-water inlet temperature): from 5 K (clean) to 15 K (failure). It is measured against the water temperature, so it has no seasonal variation.</li>
+<li><b>H4, discharge temperature</b>: from 80 °C to 100 °C, plus the seasonal variation of the cooling-water temperature, a yearly cosine with an amplitude of 5 °C and its maximum on 15 July.</li>
+</ul>
+<p>Each indicator has a sensor noise (0.3 K for H5, 0.5 °C for H4) and a day-to-day variation of the process (load of the compressor, flow and temperature of the cooling water): one value per day, the same for all hours of that day (0.3 K and 0.5 °C). The noise of the two indicators is independent.</p>
+<table>
+<tr><th>Parameter</th><th class="n">Value</th><th>Basis</th></tr>
+<tr><td>Weibull shape β of the cycle time</td><td class="n">2.5</td><td>Assumption: ageing (β &gt; 1)</td></tr>
+<tr><td>Mean time from a clean cooler to the failure level</td><td class="n">2.5 years</td><td>Assumption</td></tr>
+<tr><td>Deposit remaining after a cleaning</td><td class="n">30 %</td><td>Arbitrarily chosen</td></tr>
+<tr><td>H5 clean, failure; noise; daily variation</td><td class="n">5, 15 K; 0.3 K; 0.3 K</td><td>Arbitrarily chosen</td></tr>
+<tr><td>H4 clean, failure; seasonal amplitude; noise; daily variation</td><td class="n">80, 100 °C; 5 °C; 0.5 °C; 0.5 °C</td><td>Arbitrarily chosen</td></tr>
+</table>
+
+<h2>2. Maintenance policy in the history (PM)</h2>
+<p>The cooler is cleaned once a year in the planned shutdown of the plant, without downtime; manufacturers include the cleaning of the oil cooler in the yearly maintenance [1]. If the deposit reaches the failure level before, the compressor trips, the workshop crew comes within a day (uniform, 0 to 24 h) and cleans the cooler; the downtime is the waiting plus the work, well below the 72 h after which the cold load would quench. A cleaning costs 500 CHF of material and 6 h of a crew at 1 000 CHF/h (assumption: about four technicians), 6 500 CHF in total; downtime costs 7 000 CHF per day.</p>
+<table>
+<tr><th>Compressor</th><th class="n">Work orders</th><th class="n">Trips (CM)</th><th class="n">Yearly cleanings (PM)</th><th class="n">Downtime (h)</th><th class="n">Cost (CHF)</th></tr>
+<tr><td>C1</td><td class="n">12</td><td class="n">1</td><td class="n">11</td><td class="n">8</td><td class="n">80 268</td></tr>
+<tr><td>C2</td><td class="n">13</td><td class="n">2</td><td class="n">11</td><td class="n">32</td><td class="n">93 919</td></tr>
+<tr><td><b>F5 total</b></td><td class="n">25</td><td class="n">3</td><td class="n">22</td><td class="n">40</td><td class="n"><b>174 187</b></td></tr>
+</table>
+<p class="fig">One 12-year realization from the independent <i>history</i> stream (<code>data/powerbi/v_costs.csv</code>).</p>
+<p>F5 is 31 % of the maintenance cost of the history, and 82 % of it is the yearly cleanings: the policy is safe, but it cleans every cooler every year, whether it needs it or not, and still does not prevent three trips. C2-F5 has the longest downtime of all failure modes and compressors (bad actors page of the dashboard).</p>
+
+<h2>3. Anomaly detection</h2>
+<p><b>Question.</b> How early can the indicators show that a cooler needs cleaning, with few false alarms? An early alarm does not change the reliability of the cooler, but it gives time to plan the cleaning and group it with other work in a planned stop (opportunistic maintenance).</p>
+<p><b>Data.</b> 500 histories of 12 years with the historical policy from the <i>train</i> stream to tune the methods, and 500 from the independent <i>test</i> stream to judge them. The daily means of H4 and H5 are used: fouling develops over months, so one value per day is enough, and the mean of 24 hourly readings reduces the sensor noise about five times. Every method raises at most one alarm per cycle: the first day its signal is above its limit.</p>
+<p><b>Judging an alarm</b> with the true deposit, known only in the simulation: a cycle needs cleaning if the cooler trips in it or the deposit reaches 0.7; an alarm in a cycle that does not need cleaning is a false alarm; the warning is the number of days from the alarm to the trip.</p>
+<p><b>Choosing the setting of each method</b> (its limit, and for the EWMA also λ and L) on the training data, in this order:</p>
+<ol>
+<li>at most 2 false alarms per compressor over the 12 years (0.167 per year), because a false alarm stops the compressor for an extra cleaning;</li>
+<li>within this budget, the largest share of trips with an alarm before them (detection rate);</li>
+<li>among settings with the same detection rate, the longest median warning.</li>
+</ol>
+<p>The chosen setting is then judged on the test data.</p>
+<table class="tight">
+<tr><th>Method</th><th>Signal</th></tr>
+<tr><td>1. H4 threshold</td><td>Daily H4 above a fixed limit; the seasonal variation is in the signal</td></tr>
+<tr><td>2. H4 without seasonal variation</td><td>The same after subtracting the known seasonal variation (from the cooling-water temperature)</td></tr>
+<tr><td>3. H5 threshold</td><td>Daily H5 above a fixed limit; H5 has no seasonal variation</td></tr>
+<tr><td>4. H5 EWMA</td><td>Exponentially weighted moving average of the daily H5, restarted at every cleaning, above an upper control limit</td></tr>
+<tr><td>5. H5 deviation EWMA</td><td>EWMA of the deviation of H5 from the normal fouling path after the cleaning (start level of the cycle plus the normal fouling rate from the training data): “this cycle fouls faster than normal”</td></tr>
+</table>
+<h3 style="margin-top:14px">EWMA: exponentially weighted moving average</h3>
+<p>The EWMA is a control chart from statistical process control. Every day it updates a smoothed value <i>z</i> with the new daily value <i>x</i>:</p>
+<p style="text-align:center"><i>z</i><sub><i>t</i></sub> = λ <i>x</i><sub><i>t</i></sub> + (1 − λ) <i>z</i><sub><i>t</i>−1</sub>, &nbsp;&nbsp;&nbsp; dirt warning when <i>z</i><sub><i>t</i></sub> &gt; μ + <i>L</i> σ √(λ / (2 − λ))</p>
+<p><b>Parameters.</b> λ (between 0 and 1) sets the memory: the weight of a past day falls by the factor 1 − λ per day, so with λ = 0.1 the chart effectively averages the last 10 to 20 days. A smaller λ smooths more and reacts later. μ and σ are the mean and the standard deviation of the signal in normal operation, and <i>L</i> sets the width of the warning limit in standard deviations of the EWMA: a larger <i>L</i> gives fewer false alarms and later alarms.</p>
+<p><b>Why it is used here.</b> Fouling is a slow, persistent drift hidden in day-to-day noise. A threshold on single days reacts only when one value is high; the EWMA adds up many small deviations in the same direction, so it can detect a persistent drift earlier at the same false-alarm rate. Applied to the level of H5 (H5 EWMA) it also follows the normal rise of every cycle; applied to the deviation of H5 from the normal fouling path (H5 deviation EWMA, μ = 0, σ the noise around the path) it asks whether this cycle fouls faster than normal. λ and <i>L</i> are chosen on the training data as described above; the best setting is λ = 0.1 and <i>L</i> = 6.25.</p>
+<div class="fig" style="break-inside:avoid; break-after:page"><img src="../data/fit/f5_anomaly_example.png" style="max-height:660px"><div class="cap">Figure: one test history from the start of operation to a trip. Panels 1–3: the signals of methods 1, 2, 3 and 5 with their dirt warning limits, on a background of the true deposit (known only in the simulation). Panel 4: the first dirt warning of each method in each cycle.</div></div>
+<h3 style="margin-top:0">Results on the test data</h3>
+<table>
+<tr><th>Method</th><th class="n">Limit</th><th class="n">Trips detected</th><th class="n">Warning, median (days)</th><th class="n">Warning, 10th percentile (days)</th><th class="n">False alarms per year</th></tr>
+<tr><td>1. H4 threshold</td><td class="n">94.25 °C</td><td class="n">99.8 %</td><td class="n">136</td><td class="n">45</td><td class="n">0.162</td></tr>
+<tr><td>2. H4 without seasonal variation</td><td class="n">93.0 °C</td><td class="n">100 %</td><td class="n">121</td><td class="n">60</td><td class="n">0.134</td></tr>
+<tr><td>3. H5 threshold</td><td class="n">11.6 K</td><td class="n">100 %</td><td class="n">121</td><td class="n">59</td><td class="n">0.137</td></tr>
+<tr><td>4. H5 EWMA</td><td class="n" colspan="5" style="text-align:left">no setting within the false alarm budget</td></tr>
+<tr><td><b>5. H5 deviation EWMA</b> (λ = 0.1, L = 6.25)</td><td class="n">0.44 K</td><td class="n">100 %</td><td class="n"><b>232</b></td><td class="n"><b>117</b></td><td class="n">0.153</td></tr>
+</table>
+<div class="cols">
+<div class="fig" style="flex:1"><img src="../data/fit/f5_anomaly_tradeoff.png"><div class="cap">Figure: median warning against false alarms on the test data, for the H5 threshold and the H5 deviation EWMA.</div></div>
+<div style="flex:1.5">
+<h3>Interpretation</h3>
+<ol>
+<li><b>The seasonal variation makes H4 look better than it is.</b> The H4 threshold gives the longest median warning of the three thresholds, but its 10th percentile is the shortest (45 days): a cooler that fouls in summer crosses the limit early, one that fouls in winter late. Removing the seasonal variation, or using H5, makes the warning more even.</li>
+<li><b>A threshold on the level comes late.</b> The level of H5 rises in every cycle, also in a normal one, so a limit on the level must be high to keep the false alarms in the budget. The plain EWMA of H5 follows the same normal rise and found no limit within the budget.</li>
+<li><b>Knowing the physics gives the better signal.</b> The deviation from the normal fouling path asks the right question, whether this cycle fouls faster than normal. The example history shows it: in the cycle from year 3 to 4 the deposit stays just below 0.7 and methods 1–3 give a false alarm, method 5 does not. At the same false alarm rate, the median warning grows from 121–136 to 232 days and the 10th percentile from 45–60 to 117 days.</li>
+<li><b>The gain is in asset management, not in reliability.</b> The cooler fouls as before; what changes is the notice. With about 8 months of warning instead of 4, the cleaning can be planned into a stop that is already scheduled. If the yearly cleaning were replaced by cleaning on alarm, a cooler would be cleaned only when it needs it; how many of the 22 yearly cleanings of the history this saves is the next step below.</li>
+</ol>
+<p><b>Next step (not done in this project).</b> Use the deviation EWMA as the trigger of a CBM policy for F5 and compare its cost with the yearly cleaning on the test data, as for F1.</p>
+</div></div>
+
+
+
+<h2>References</h2>
+<ol class="refs">
+<li>Boge, operating instructions for C 15 series screw compressors: maintenance by Boge service every 3 000 operating hours or annually, including the cleaning of the compressed air/oil cooler.</li>
+</ol>
+</body></html>

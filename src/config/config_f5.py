@@ -1,7 +1,7 @@
 """Parameters of failure mode F5: high discharge temperature, oil cooler fouling (C1, C2).
 
 Deposits on the cooling-water side of the oil cooler grow linearly, so less heat is removed and
-the oil and discharge temperatures rise until the compressor trips (Appendix A, F5). The time
+the oil and discharge temperatures rise until the compressor trips (Reliability analysis, F5). The time
 from a clean cooler to the failure level is drawn from a Weibull distribution in every cycle.
 Cleaning is imperfect: a fraction of the deposit remains. Health indicators, hourly:
     H4  discharge temperature at constant load (measured), with the seasonal cooling-water term

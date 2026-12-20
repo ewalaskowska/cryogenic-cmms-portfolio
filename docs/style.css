@@ -1,0 +1,50 @@
+/* Common style of the project documents (main documents A4 portrait, appendices A4 landscape) */
+@page { size: A4 portrait; margin: 16mm 16mm 14mm 16mm; }
+@page landscape { size: A4 landscape; margin: 14mm 16mm 12mm 16mm; }
+body.landscape { page: landscape; }
+
+body { font-family: Inter, "Segoe UI", sans-serif; font-size: 8.6pt; line-height: 1.5; color: #1f2430; margin: 0 auto; max-width: 1100px; }
+body.landscape { font-size: 7.6pt; max-width: 1400px; }
+
+h1.doc { color: #3b3f8f; font-size: 16pt; font-weight: 700; margin: 0 0 2px; }
+.doc2 { color: #5a6070; font-size: 10pt; font-weight: 600; margin-bottom: 6px; }
+p.sub { color: #5a6070; font-size: 7.8pt; margin: 0 0 10px; padding-bottom: 6px; border-bottom: 1px solid #c5c7cd; }
+
+h2 { color: #3b3f8f; font-size: 10.5pt; font-weight: 700; margin: 14px 0 6px; padding-bottom: 3px; border-bottom: 1px solid #c5c7cd; }
+body.landscape h2 { font-size: 9pt; }
+h3 { font-size: 9pt; font-weight: 700; margin: 10px 0 3px; }
+body.landscape h3 { font-size: 7.8pt; }
+h4 { font-size: 8.8pt; font-weight: 700; color: #3b3f8f; margin: 12px 0 3px; }
+h5 { font-size: 8.2pt; font-weight: 700; margin: 6px 0 2px; }
+p { margin: 3px 0 5px; }
+ul, ol { margin: 3px 0 5px; padding-left: 18px; }
+li { margin: 1px 0; }
+code { font-size: 0.95em; background: #f1f2f5; padding: 0 3px; border-radius: 2px; }
+
+table { border-collapse: collapse; margin: 6px 0 8px; font-size: 0.97em; break-inside: avoid; }
+th { text-align: left; font-weight: 700; border-bottom: 1px solid #8d909a; padding: 3px 12px 3px 0; vertical-align: bottom; }
+td { padding: 3px 12px 3px 0; border-bottom: 1px solid #e6e7ea; vertical-align: top; }
+td.n, th.n { text-align: right; }
+table.tight { width: 100%; }
+table.tight td, table.tight th { padding-right: 8px; }
+tr.sys td { font-weight: 700; background: #eef0fb; }
+tr.sub td { font-weight: 600; background: #f6f7fc; }
+td.lv { color: #5a6070; white-space: nowrap; }
+tr.out td { color: #8d909a; }
+
+table.mx td, table.mx th { border: 1px solid #c5c7cd; text-align: center; padding: 6px 4px; width: 15%; }
+table.mx th:first-child { text-align: left; width: 18%; }
+td.r { background: #f4a6a0; } td.o { background: #ffd2a1; } td.y { background: #fff2a8; } td.g { background: #cdeccb; }
+p.lg span { display: inline-block; padding: 1px 10px; margin-right: 6px; font-size: 0.9em; }
+
+.fig { color: #5a6070; font-size: 0.92em; }
+p.fig { margin-top: 2px; }
+div.fig { text-align: center; margin: 6px 0; break-inside: avoid; }
+div.fig img { max-width: 100%; }
+.cap { color: #5a6070; font-size: 0.92em; text-align: center; margin-top: 2px; }
+.eq { text-align: center; margin: 6px 0; }
+.cols { display: flex; gap: 28px; align-items: flex-start; }
+.box { border-left: 3px solid #3b3f8f; background: #f6f7fc; padding: 5px 10px; margin: 8px 0; }
+.todo { background: #fff2a8; padding: 0 3px; }
+.pb, .br { break-before: page; }
+ol.refs { font-size: 0.92em; }

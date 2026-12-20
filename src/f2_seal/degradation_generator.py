@@ -1,5 +1,5 @@
 """F2: shaft seal. Life T from a Weibull, leak path linear in the age of the seal, indicator
-H3 = background loss + leak + measurement noise, one reading per day (Appendix A, F2)."""
+H3 = background loss + leak + measurement noise, one reading per day (Reliability analysis, F2)."""
 import numpy as np
 import scipy.stats as stats
 

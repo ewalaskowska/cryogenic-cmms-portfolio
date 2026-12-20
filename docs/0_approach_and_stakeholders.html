@@ -1,0 +1,53 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Approach and stakeholders</title><link rel="stylesheet" href="style.css"></head><body>
+<h1 class="doc">Approach and stakeholders</h1>
+<div class="doc2">Data-driven CMMS for a Cryogenic Helium Plant</div>
+<p class="sub">Overview of the project: what is done, in which order, in which document, and for whom. Synthetic, generic system: the inputs are engineering assumptions and published sources; the results come out of the simulation and are tested on data not used in the fit.</p>
+
+<h2>1. Purpose and scope</h2>
+<p>The project shows the digital side of maintaining cryogenic equipment, from the CMMS records to the maintenance decision. It covers:</p>
+<ul>
+<li>a CMMS database with its work orders, failure codes and costs, and the KPIs built on it;</li>
+<li>analysis of maintenance and operational data, with dashboards for management and engineering (Power BI) and for operators (Grafana);</li>
+<li>Python and SQL tools, including automatic checks that keep the engineering database and the CMMS consistent;</li>
+<li>predictive maintenance: remaining-life forecasting for the bearing and anomaly detection for the oil cooler;</li>
+<li>outputs shaped for engineers, technicians, operators and management.</li>
+</ul>
+<p>It builds on RAMS and maintenance optimization expertise, where the focus is driven by two sides together: the management requirements (KPIs, cost, priorities, availability) and the assessment of system health (failure mechanisms with their criticality and occurrence, relevant health indicators, and possible maintenance improvements).</p>
+<p>The plant is synthetic and generic: no data of a real installation are used, and every value is either an assumption, stated as such, or taken from a cited source. The analysis covers the two screw compressors C1 and C2 of the compressor station over a system lifetime of 12 years (2014 to 2025); costs are in CHF.</p>
+<h2>2. End-to-end approach</h2>
+<div class="fig"><img src="figures/approach.png" style="width:100%"><div class="cap">Figure: the seven sections of the approach. Light blue: the classical PHM (prognostics and health management) chain (ISO 13374); dark blue: what the proposed approach adds. Maintenance actions and new records close the loop back to the system.</div></div>
+<p>The approach combines performance data with an engineering understanding of the system, in a deliberate order so that the analysis is not led by numbers alone. Performance data (KPIs, availability, failures and costs) point to the system of interest. A system study then defines its functions, boundaries and interfaces, and a qualitative analysis (FMECA, root cause analysis, expert knowledge) identifies its failure modes, their mechanisms and the indicators that can observe them. Together they decide where diagnostics and prognostics give the most gain and are feasible. The classical PHM chain follows: the data are filtered, checked and processed, the indicators monitored for anomalies, and the degradation modelled to predict the remaining useful life. Maintenance optimization compares strategies, intervals and thresholds by cost, and the outputs go to the people who act on them; their actions and new records close the loop.</p>
+<p><b>In this project:</b> system study in <i>System description</i>; qualitative analysis in <i>Qualitative failure analysis</i> and <i>Reliability analysis</i>; data, the CMMS database and its quality checks in <i>Data quality</i>; diagnostics, prognostics and maintenance optimization in Appendices A (F1), B (F2) and C (F5); outputs in the Power BI report and the Grafana dashboard.</p>
+<h2 class="pb">3. Stakeholders</h2>
+<h3>Asset management specialist with RAMS expertise</h3>
+<p>The approach is carried out by one role that combines systems engineering, reliability engineering, asset management and data analysis. The asset management specialist with RAMS expertise covers the whole approach, from the system study to the outputs and decisions (section 2), works with every group below, and is responsible for the reasoning and the decisions at each step. What this combination adds, with examples from this project, is shown in <i>Key findings</i>.</p>
+<h3>Who gives and who gets what</h3>
+<p>Each section of the approach depends on information from several groups and gives each of them something back. Every group holds only part of the information; the specialist puts it together and returns to each group the part it needs.</p>
+<div class="fig"><img src="figures/stakeholders.png" style="width:100%"><div class="cap">Figure: what each group gives to the analysis (left) and what it gets back (right). Speech bubbles are knowledge from people, cylinders data from systems (CMMS, sensor historian), documents inputs and products in writing.</div></div>
+
+<p>The loop is closed by the records: new work orders and readings go back into the CMMS and update the models.</p>
+
+<h2 class="pb">4. Failure modes in the CMMS history</h2>
+<p>F1 (bearing) is taken through the whole approach, and the CMMS history runs the strategy that came out best, CBM. F2 (shaft seal) and F5 (oil cooler) keep the historical, time-based policy of the plant: they are modelled and recorded, but not optimized. The contrast is intended: F1 shows what the approach adds, and F2 and F5 show where it would be applied next. In the history F2 and F5 make up 92 % of the maintenance cost. The appendices already show the first steps: for F5, an indicator derived from the physics (the approach temperature H5, without seasonal variation) warns of fouling about 232&nbsp;days ahead, the basis for cleaning on condition instead of once a year (Appendix C); for F2, most of the cost is helium lost through the leak, which points to earlier leak detection rather than faster repairs (Appendix B).</p>
+<table>
+<tr><th>Failure mode</th><th>Strategy in the history</th><th>Why</th></tr>
+<tr><td>F1 Bearing</td><td>CBM: yearly service and replacement after an alert on H1</td><td>Lowest cost of four strategies (Appendix A)</td></tr>
+<tr><td>F2 Shaft seal</td><td>PM: replacement at 35 000 h and after a failure</td><td>Historical policy (Appendix B)</td></tr>
+<tr><td>F5 Oil cooler</td><td>PM: cleaning once a year and after a trip</td><td>Historical policy (Appendix C)</td></tr>
+</table>
+<p>The CMMS history is one 12-year realization of the degradation models; how the synthetic data are generated is described in Appendix A, section 1.</p>
+<h2>5. Documents</h2>
+<table class="tight">
+<tr><th>Document</th><th>Contents</th></tr>
+<tr><td>Approach and stakeholders</td><td>This overview</td></tr>
+<tr><td>Key findings</td><td>The main results with their figures, and the value of RAMS expertise in asset management</td></tr>
+<tr><td>System description</td><td>The helium refrigeration plant, its decomposition and the focus on the compressors</td></tr>
+<tr><td>Qualitative failure analysis</td><td>FMECA, criticality, health indicators, strategies per failure mode</td></tr>
+<tr><td>Reliability analysis</td><td>Per failure mode (F1, F2, F5): mechanism, health indicators, degradation model, maintenance</td></tr>
+<tr><td>Appendix&nbsp;A: F1 Bearing</td><td>Degradation model, fit, validation, remaining useful life, strategy comparison, check of the PM2 interval</td></tr>
+<tr><td>Appendix&nbsp;B: F2 Shaft seal</td><td>Model, historical policy, result in the history</td></tr>
+<tr><td>Appendix&nbsp;C: F5 Oil cooler</td><td>Model, historical policy, anomaly detection on the discharge temperature H4 and the approach temperature H5</td></tr>
+<tr><td>Data quality</td><td>Data-quality checks of the CMMS database</td></tr>
+<tr><td>Dashboard (PDF)</td><td>The five pages of the Power BI report</td></tr>
+</table>
+</body></html>

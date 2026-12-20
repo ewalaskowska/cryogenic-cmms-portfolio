@@ -1,5 +1,5 @@
 """F5: oil cooler fouling. In every cycle the deposit grows linearly to the failure level in a
-time T drawn from a Weibull; H5 and H4 follow from the deposit (Appendix A, F5)."""
+time T drawn from a Weibull; H5 and H4 follow from the deposit (Reliability analysis, F5)."""
 import numpy as np
 import scipy.stats as stats
 

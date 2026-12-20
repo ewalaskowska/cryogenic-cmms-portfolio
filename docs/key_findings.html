@@ -1,0 +1,50 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Key findings</title><link rel="stylesheet" href="style.css">
+<style>
+.kpis{display:flex;gap:14px;margin:10px 0 14px}
+.kpi{flex:1;border:1px solid #c5c7cd;border-radius:8px;padding:8px 12px;background:#f6f7fc}
+.kpi b{display:block;font-size:20pt;color:#3b3f8f;line-height:1.2}
+.kpi span{font-size:8pt;color:#5a6070}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 22px}
+.card{break-inside:avoid;border-top:2px solid #3b3f8f;padding-top:4px}
+.card h3{margin:2px 0 4px;font-size:9.5pt}
+.card img{width:100%;height:230px;object-fit:contain;border:1px solid #e6e7ea;background:#fff}
+.card p{margin:4px 0 0}
+.example{margin-top:14pt;}
+</style></head><body>
+<h1 class="doc">Key findings</h1>
+<div class="doc2">Data-driven CMMS for a Cryogenic Helium Plant</div>
+<p class="sub">The main results of the project, each with its figure. Synthetic, generic system: the inputs are engineering assumptions and published sources; the results come out of the simulation and are tested on data not used in the fit. Details in Appendices A, B and C.</p>
+<div style="font-weight:700;font-size:11pt;color:#1f2430;margin:10px 0 0">What the approach delivers</div>
+<div class="kpis">
+<div class="kpi"><b>−33&nbsp;%</b><span>maintenance cost of a compressor bearing with condition-based maintenance against today's yearly service (−59&nbsp;% against run to failure)</span></div>
+<div class="kpi"><b>2.4×</b><span>more accurate forecast of how long a bearing can still run after a vibration alarm (median error 12&nbsp;% instead of 28.5&nbsp;%)</span></div>
+<div class="kpi"><b>232&nbsp;days</b><span>of warning before an oil-cooler failure, about twice as long as with a plain temperature limit</span></div>
+<div class="kpi"><b>81&nbsp;%</b><span>of the cost of the shaft seal, the largest cost item of the plant, is helium lost through the leak, not repair work</span></div>
+</div>
+<p>Each result comes from combining physics, reliability engineering and data analysis in one role (see the last page).</p>
+<div class="grid">
+<div class="card"><h3>1. Condition-based maintenance is the cheapest strategy for the bearing</h3>
+<img src="figures/kf_strategies.png">
+<p>Over a 12-year compressor life CBM costs 39&nbsp;779&nbsp;CHF, including 12&nbsp;000&nbsp;CHF of vibration monitoring, against 59&nbsp;422&nbsp;CHF for yearly service (PM1) and 97&nbsp;371&nbsp;CHF for run to failure (CM). It cuts bearing failures tenfold and downtime from 77&nbsp;h to 10&nbsp;h, because the alert turns almost every failure into a planned replacement and avoids the quench of the cold load. CBM stays cheaper than yearly service as long as monitoring costs less than about 2&nbsp;600&nbsp;CHF per year, 2.6 times the assumed 1&nbsp;000&nbsp;CHF.</p></div>
+<div class="card"><h3>2. The choice of strategy matters more than the tuning of an interval</h3>
+<img src="figures/kf_pm2_interval.png">
+<p>The longer the maintenance interval (time between replacements), the higher the risk that a bearing fails before its planned replacement: from 15&nbsp;% at 30&nbsp;000&nbsp;h to 62&nbsp;% at 100&nbsp;000&nbsp;h. Yet the cost of fixed-age replacement stays flat within ±5&nbsp;%, and the steady-state model confirms the common-practice interval of 40&nbsp;000&nbsp;h. Tuning the interval changes the cost by a few percent; changing the strategy, by up to 59&nbsp;%.</p></div>
+<div class="card"><h3>3. Following each bearing's own vibration makes the forecast 2.4 times more accurate</h3>
+<img src="figures/kf_rul_error.png">
+<p>After a vibration alarm, the planner needs to know how long the bearing can still run. Updating the typical life of the bearings (Weibull) with the vibration trend of this particular bearing (Bayes' theorem) cuts the median error of this forecast from 28.5&nbsp;% to 12&nbsp;% of the true remaining life. The forecast range holds the true value for 91&nbsp;% of the test bearings, so the replacement can be planned with confidence.</p></div>
+<div class="card"><h3>4. Choosing the indicator from the physics doubles the warning</h3>
+<img src="../data/fit/f5_anomaly_tradeoff.png">
+<p>A fixed limit alert on the discharge temperature H4 warns about 136&nbsp;days before an oil-cooler trip. In this measure the seasonal variation of the cooling water contributes to the reading. Using the approach temperature H5 (oil after the cooler minus cooling-water inlet; figure) gives 121&nbsp;days of warning and has no seasonal variation. Checking how quickly H5 has risen since the last cleaning, compared to the normal fouling rate learned from past cycles, warns about eight months ahead (232&nbsp;days), within the same budget of at most two false alarms per compressor in 12 years (dashed line). That is time enough to plan the cleaning into a stop that is already scheduled.</p></div>
+<div class="card"><h3>5. The largest cost is helium, not repair work</h3>
+<img src="figures/kf_cost_by_mode.png">
+<p>The shaft seal (F2) has the fewest work orders in the 12-year history (8, against 25 for the oil cooler and 23 for the bearing), yet it takes 61&nbsp;% of the maintenance cost, and 81&nbsp;% of that is helium lost through the leak. The effort therefore belongs to earlier leak detection, not to faster repairs. Ranking by workload and ranking by cost point to different problems.</p></div>
+<div class="card"><h3>6. The CMMS data are checked automatically</h3>
+<img src="figures/kf_data_quality.png">
+<p>Seven checks run as SQL views on the CMMS database. On a copy with eight deliberately injected errors every one of them is found; on the clean data the only finding is a real one, a physically impossible negative helium-loss reading caused by sensor noise, which a live CMMS would flag for review.</p></div>
+</div>
+<h2 class="pb">The value of RAMS expertise in asset management</h2>
+<p>The approach combines four disciplines that usually work in sequence: systems engineering, reliability engineering, asset management and data analysis. Usually each specialist works with the part of the information that is related to the scope of their work. Each domain brings its own tools and methods, but the intersections between domains are where knowledge leaks, and this affects the outcome. The benefit of RAMS expertise across the whole chain lies exactly in keeping the information that is otherwise lost at these hand-offs. Three examples from this project:</p>
+<p class="example"><b>1. Understanding the physics changes the analysis, not only its execution.</b> A threshold on the oil-cooler discharge temperature H4 also follows the seasonal variation of the cooling water and warns a median of 136&nbsp;days before the trip. Part of this is luck: a summer peak can push a fouled cooler over the limit early, while in winter the same cooler warns late (10th percentile 45&nbsp;days). Knowing that the cooler fouls as a deposit, I derived H5 (the approach temperature), which has no seasonal variation, and detected the deviation from the normal fouling path. Within the same false-alarm budget, the warning grows to 232&nbsp;days (Appendix C). The gain is in asset management: the cleaning can be planned and grouped with other work.</p>
+<p class="example"><b>2. Dependencies appear when an element degrades.</b> A degrading compressor increases the oil carryover, which in turn accelerates the oil deposits that clog the filter. This and similar dependencies are often visible only when analysing failures rather than the planned functions of a healthy system. What classical systems engineering may overlook is captured when the RAMS specialist performs their own system study.</p>
+<p class="example"><b>3. Asset management needs to know where the gain is.</b> Ranking by cost and ranking by number of work orders give different answers: the shaft seal (F2) is the largest cost item mainly through helium loss, which points the effort to earlier leak detection rather than faster repairs (Appendix B). Likewise, tuning the replacement interval changes the cost by a few percent, while changing the strategy changes it by up to 59&nbsp;% (Appendix A).</p>
+</body></html>

@@ -1,0 +1,104 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>System description</title><link rel="stylesheet" href="style.css"><style>td, th { padding-top: 2px; padding-bottom: 2px; }</style>
+</head><body>
+<h1 class="doc">System description</h1>
+<div class="doc2">Helium Refrigeration System</div>
+<p class="sub c">Generic example used in the project “Data-driven CMMS for a Cryogenic Helium Plant”. Synthetic; all values are illustrative orders of magnitude, not data from any real installation.</p>
+<h2>1. System description</h2>
+<p>A helium refrigeration plant (HRP) is a cooling system whose main function is to keep the equipment of interest, the so-called <b>cold load</b> (for example superconducting magnets or accelerating cavities), cold enough to be superconducting, typically at about 4.5 K. Below a critical temperature these materials lose all electrical resistance, which allows very strong magnetic fields and very low losses; this state exists only while the material stays cold. The HRP takes up heat from the cold load at about 4.5 K and rejects it to the surroundings at ambient temperature (about 300 K). Moving heat from a cold body to a warm one requires work, which is supplied as electrical power to the compressors.</p>
+<p>The refrigeration system uses helium because it is the only substance that stays fluid at very low temperatures. Helium boils at 4.2 K at atmospheric pressure, whereas all other gases solidify far higher (hydrogen at about 14 K, neon at about 25 K) and would block the equipment. It is also chemically inert and non-flammable.</p>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 70 1400 490" font-family="Inter, Segoe UI, sans-serif" font-size="13">
+<defs>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2b3350"/></marker>
+<marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2f7fd0"/></marker>
+<marker id="h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#e07b1f"/></marker>
+<linearGradient id="hx" x1="0" x2="1"><stop offset="0" stop-color="#fde3cc"/><stop offset="1" stop-color="#d3e5fb"/></linearGradient>
+<linearGradient id="tg" x1="0" x2="1"><stop offset="0" stop-color="#f08a3c"/><stop offset="0.45" stop-color="#8e5fd6"/><stop offset="1" stop-color="#2f7fd0"/></linearGradient>
+</defs>
+<rect x="0" y="70" width="1400" height="490" fill="#fff"/>
+<rect x="30" y="90" width="330" height="420" rx="14" fill="#eef4ff" stroke="#5b8def" stroke-width="1.5"/>
+<text x="46" y="112" font-weight="700" fill="#2c4f9e">COMPRESSOR STATION</text>
+<rect x="390" y="90" width="845" height="420" rx="14" fill="#f1ecff" stroke="#7c5cdb" stroke-width="1.5"/>
+<text x="406" y="112" font-weight="700" fill="#5236b0">COLD BOX</text>
+<rect x="405" y="135" width="90" height="280" rx="8" fill="url(#hx)" stroke="#2b3350" stroke-width="1.4"/>
+<text x="450" y="403" text-anchor="middle" font-weight="700">HX0</text>
+<path d="M430,215 V350" stroke="#e07b1f" stroke-width="2" marker-end="url(#h)"/>
+<path d="M450,215 V350" stroke="#e07b1f" stroke-width="2" marker-end="url(#h)"/>
+<path d="M470,215 V350" stroke="#e07b1f" stroke-width="2" marker-end="url(#h)"/>
+<rect x="623" y="135" width="90" height="280" rx="8" fill="url(#hx)" stroke="#2b3350" stroke-width="1.4"/>
+<text x="668" y="403" text-anchor="middle" font-weight="700">HX1</text>
+<path d="M648,215 V350" stroke="#e07b1f" stroke-width="2" marker-end="url(#h)"/>
+<path d="M668,215 V350" stroke="#e07b1f" stroke-width="2" marker-end="url(#h)"/>
+<path d="M688,215 V350" stroke="#e07b1f" stroke-width="2" marker-end="url(#h)"/>
+<rect x="827" y="135" width="90" height="280" rx="8" fill="url(#hx)" stroke="#2b3350" stroke-width="1.4"/>
+<text x="872" y="403" text-anchor="middle" font-weight="700">HX2</text>
+<path d="M852,215 V350" stroke="#e07b1f" stroke-width="2" marker-end="url(#h)"/>
+<path d="M872,215 V350" stroke="#e07b1f" stroke-width="2" marker-end="url(#h)"/>
+<path d="M892,215 V350" stroke="#e07b1f" stroke-width="2" marker-end="url(#h)"/>
+<rect x="1031" y="135" width="90" height="280" rx="8" fill="url(#hx)" stroke="#2b3350" stroke-width="1.4"/>
+<text x="1076" y="403" text-anchor="middle" font-weight="700">HX3</text>
+<path d="M1056,215 V350" stroke="#e07b1f" stroke-width="2" marker-end="url(#h)"/>
+<path d="M1076,215 V350" stroke="#e07b1f" stroke-width="2" marker-end="url(#h)"/>
+<path d="M1096,215 V350" stroke="#e07b1f" stroke-width="2" marker-end="url(#h)"/>
+<rect x="55" y="130" width="120" height="60" rx="8" fill="#fff" stroke="#2b3350" stroke-width="1.4"/><text x="115.0" y="157.0" text-anchor="middle" font-weight="700">C1</text><text x="115.0" y="174.0" text-anchor="middle" font-size="11">Screw compressor</text>
+<rect x="55" y="215" width="120" height="60" rx="8" fill="#fff" stroke="#2b3350" stroke-width="1.4"/><text x="115.0" y="242.0" text-anchor="middle" font-weight="700">C2</text><text x="115.0" y="259.0" text-anchor="middle" font-size="11">Screw compressor</text>
+<rect x="215" y="155" width="120" height="70" rx="8" fill="#fff" stroke="#2b3350" stroke-width="1.4"/><text x="275.0" y="187.0" text-anchor="middle" font-weight="700">OR1</text><text x="275.0" y="204.0" text-anchor="middle" font-size="11">Oil removal</text>
+<rect x="120" y="430" width="130" height="50" rx="8" fill="#fff" stroke="#2b3350" stroke-width="1.4"/><text x="185.0" y="452.0" text-anchor="middle" font-weight="700">B1</text><text x="185.0" y="469.0" text-anchor="middle" font-size="11">Helium buffer tank</text>
+<rect x="517" y="155" width="84" height="70" rx="8" fill="#fff" stroke="#2b3350" stroke-width="1.4"/><text x="559.0" y="187.0" text-anchor="middle" font-weight="700">P1</text><text x="559.0" y="204.0" text-anchor="middle" font-size="10.5">LN2 precooler</text>
+<rect x="735" y="155" width="70" height="70" rx="8" fill="#fff" stroke="#2b3350" stroke-width="1.4"/><text x="770.0" y="187.0" text-anchor="middle" font-weight="700">T1</text><text x="770.0" y="204.0" text-anchor="middle" font-size="11">Expander</text>
+<rect x="939" y="155" width="70" height="70" rx="8" fill="#fff" stroke="#2b3350" stroke-width="1.4"/><text x="974.0" y="187.0" text-anchor="middle" font-weight="700">T2</text><text x="974.0" y="204.0" text-anchor="middle" font-size="11">Expander</text>
+<rect x="1143" y="155" width="70" height="70" rx="8" fill="#fff" stroke="#2b3350" stroke-width="1.4"/><text x="1178.0" y="187.0" text-anchor="middle" font-weight="700">V1</text><text x="1178.0" y="204.0" text-anchor="middle" font-size="11">JT valve</text>
+<rect x="1265" y="330" width="100" height="100" rx="8" fill="#e7f1ff" stroke="#2b3350" stroke-width="1.4"/><text x="1315.0" y="377.0" text-anchor="middle" font-weight="700">Cold load</text><text x="1315.0" y="394.0" text-anchor="middle" font-size="11">device cooled</text>
+<path d="M770,100 l16,16 l-16,16 l-16,-16 z" fill="#fff4d6" stroke="#b8860b" stroke-width="1.3"/>
+<text x="770" y="120" text-anchor="middle" font-size="11" font-weight="700" fill="#6b4e00">V2</text>
+<path d="M770,132 V155" stroke="#b8860b" stroke-width="1.3" stroke-dasharray="2 3"/>
+<path d="M872,100 l16,16 l-16,16 l-16,-16 z" fill="#fff4d6" stroke="#b8860b" stroke-width="1.3"/>
+<text x="872" y="120" text-anchor="middle" font-size="11" font-weight="700" fill="#6b4e00">V4</text>
+<path d="M872,132 V135" stroke="#b8860b" stroke-width="1.3" stroke-dasharray="2 3"/>
+<path d="M974,100 l16,16 l-16,16 l-16,-16 z" fill="#fff4d6" stroke="#b8860b" stroke-width="1.3"/>
+<text x="974" y="120" text-anchor="middle" font-size="11" font-weight="700" fill="#6b4e00">V3</text>
+<path d="M974,132 V155" stroke="#b8860b" stroke-width="1.3" stroke-dasharray="2 3"/>
+<g fill="none" stroke="#2b3350" stroke-width="2.4"><path d="M175,160 H195 V175 H215" marker-end="url(#a)"/><path d="M175,245 H195 V205 H215" marker-end="url(#a)"/><path d="M335,190 H405"/><path d="M495,190 H517" marker-end="url(#a)"/><path d="M601,190 H735" marker-end="url(#a)"/><path d="M805,190 H939" marker-end="url(#a)"/><path d="M1009,190 H1143" marker-end="url(#a)"/><path d="M1213,190 H1315 V330" marker-end="url(#a)"/></g>
+<g fill="none" stroke="#2f7fd0" stroke-width="2.4" stroke-dasharray="8 5"><path d="M1265,380 H40 V160 H55" marker-end="url(#b)"/><path d="M40,245 H55" marker-end="url(#b)"/></g>
+<path d="M185,430 V380" stroke="#7a7f99" stroke-width="1.6" stroke-dasharray="2 4"/>
+<path d="M335,190 H405" stroke="#2b3350" stroke-width="2.4" marker-end="url(#a)" fill="none"/>
+<text x="60" y="370" fill="#2f7fd0" font-size="12" font-weight="600">LP return</text>
+<rect x="405" y="452" width="716" height="12" rx="6" fill="url(#tg)"/>
+<g font-size="12" fill="#3a3f50"><text x="405" y="484">≈ 300 K</text><text x="559" y="484" text-anchor="middle">≈ 80 K after P1</text><text x="1121" y="484" text-anchor="end">≈ 4.5 K</text></g>
+<g font-size="12" fill="#3a3f50"><path d="M30,535 h36" stroke="#2b3350" stroke-width="2.4" marker-end="url(#a)"/><text x="74" y="539">high-pressure stream (15–20 bar)</text><path d="M330,535 h36" stroke="#2f7fd0" stroke-width="2.4" stroke-dasharray="8 5" marker-end="url(#b)"/><text x="374" y="539">low-pressure return (≈ 1–1.3 bar)</text><path d="M640,528 v10" stroke="#e07b1f" stroke-width="2" marker-end="url(#h)"/><text x="652" y="539">heat flows from HP to LP stream</text><path d="M930,527 l8,9 l-8,9 l-8,-9 z" fill="#fff4d6" stroke="#b8860b"/><text x="948" y="539">control valve</text></g>
+</svg>
+<p class="fig"><b>Figure 1.</b> Helium refrigeration loop, simplified: expanders and valves are shown in series, and temperatures are illustrative.</p>
+<h2>2. How the system works</h2>
+<p>The refrigeration function is performed by the flow of helium through a closed loop (Figure 1). The helium inventory is held in the buffer tank (B1), which keeps the pressure stable when the load changes. Screw compressors (C1, C2) compress low-pressure helium from about 1 bar to 15–20 bar. Oil injected into the compressors seals the gap between rotors and housing, lubricates them and absorbs the heat of compression. Residual oil is carried over with the gas and has to be removed to avoid freezing and blockage of the cold part. This is done by the oil removal system (OR1), composed of two stages: a coalescing filter for liquid oil and an adsorber for oil vapour. Next the high-pressure helium, back at ambient temperature, enters the cold box subsystem, where it is cooled in stages. The warm heat exchanger (HX0) first cools it with the returning gas, and the LN2 precooler (P1) then lowers its temperature to about 80 K with liquid nitrogen. Next the gas flows through a sequence of heat exchangers (HX1–HX3) and turbo-expanders (T1, T2). The heat exchangers release heat from the high-pressure helium to the cold low-pressure stream returning from the cold load. The expanders expand the gas, which reduces its pressure and temperature and extracts work from it. The control valves V2–V4 set the flows through them. Finally the gas is expanded through the Joule–Thomson valve (V1) to low pressure, which gives helium at about 4.5 K, partly liquid. This cold helium absorbs heat from the cold load. The warmed low-pressure gas returns through HX3, HX2, HX1 and HX0, cooling the incoming stream on the way, and reaches the compressors near ambient temperature, where the cycle repeats.</p>
+
+<h2 style="break-before:page">3. Structural decomposition and functional analysis</h2>
+<table class="tight"><tr><th>Level</th><th>ID</th><th>Element</th><th>Function</th></tr>
+<tr class="sys"><td class="lv">System</td><td>HRP</td><td>Helium refrigeration system</td><td>Keep the cold load at about 4.5 K</td></tr>
+<tr class="sub"><td class="lv">Subsystem</td><td>CS</td><td>Compressor station</td><td>Supply high-pressure, oil-free helium to the cold box and hold the helium inventory</td></tr>
+<tr><td class="lv">Component</td><td>C1, C2</td><td>Screw compressors</td><td>Compress helium from about 1 bar to 15–20 bar (two meshing helical rotors; oil seals, lubricates and cools); the main power consumer</td></tr>
+<tr><td class="lv">Component</td><td>OR1</td><td>Oil removal system</td><td>Remove oil carried over from the compressors (coalescing filters and adsorber beds)</td></tr>
+<tr><td class="lv">Component</td><td>B1</td><td>Helium buffer tank</td><td>Store helium inventory and damp pressure variations when the load changes</td></tr>
+<tr class="sub"><td class="lv">Subsystem</td><td>CB</td><td>Cold box</td><td>Cool the high-pressure helium from ambient temperature to about 4.5 K and deliver it to the cold load</td></tr>
+<tr><td class="lv">Component</td><td>HX0</td><td>Warm heat exchanger</td><td>Precool the high-pressure gas with the return stream and warm the return gas to ambient temperature</td></tr>
+<tr><td class="lv">Component</td><td>P1</td><td>LN2 precooler</td><td>Cool the high-pressure gas to about 80 K with liquid nitrogen</td></tr>
+<tr><td class="lv">Component</td><td>HX1–HX3</td><td>Counter-flow heat exchangers</td><td>Cool the high-pressure stream with the cold return stream, so the cold is recovered</td></tr>
+<tr><td class="lv">Component</td><td>T1, T2</td><td>Turbo-expanders</td><td>Expand the gas in a high-speed turbine and extract work, so it leaves colder</td></tr>
+<tr><td class="lv">Component</td><td>V1</td><td>Joule–Thomson valve</td><td>Final expansion to low pressure, producing the 4.5 K helium for the cold load</td></tr>
+<tr><td class="lv">Component</td><td>V2–V4</td><td>Control valves</td><td>Set the flow through the expanders and bypasses</td></tr></table>
+<h2>4. Media</h2>
+<table><tr><th>Medium</th><th>What it does</th></tr>
+<tr><td>Helium</td><td>Working fluid in a closed loop. Purity is critical: any other gas freezes at low temperature and blocks the cold passages. Losses are replaced with make-up helium.</td></tr>
+<tr><td>Compressor oil</td><td>Seals, lubricates and cools the screw compressors; carried over in small amounts and removed in OR1.</td></tr>
+<tr><td>Liquid nitrogen (LN2, about 77 K)</td><td>Consumed (evaporated) in P1. A cheap way to cool the helium from 300 K to about 80 K, so the expanders do not have to cover that range. Some plants do not use it; here it is a design choice.</td></tr>
+<tr><td>Cooling water</td><td>Removes heat from the compressors and oil coolers.</td></tr>
+<tr><td>Electricity, instrument air</td><td>Electricity drives the compressors; instrument air operates the control valves.</td></tr></table>
+<h2>5. Focus of the analysis</h2>
+<p>In a running plant the choice would start from the performance data (cost, downtime and failure records per equipment); here it is based on the engineering criteria below. The following analysis concentrates on the two screw compressors C1 and C2 of the compressor station, because they are:</p>
+<ul>
+<li><b>critical for operation</b>: they supply the whole circuit, so a compressor failure stops the cooling, and a stop longer than the cold load can bridge (here assumed 72 h) quenches it;</li>
+<li><b>rotating machines with wear-out failure modes</b> (bearings, shaft seals, oil cooler) that are documented in the literature and have defined maintenance actions;</li>
+<li><b>well observable</b>: vibration, temperatures, pressures and the helium inventory give a rich set of health indicators;</li>
+<li><b>working continuously under mechanical and thermal load</b>, with high repair cost and downtime when they fail;</li>
+<li><b>two identical units</b>, so the maintenance records of C1 and C2 can be compared with each other (bad actors).</li></ul>
+<p>The oil removal system OR1 is also critical (oil carried over from the compressors, more of it from a degrading one, loads its filters and can contaminate the cold box), but its maintenance is the replacement of consumable filter elements, a different kind of problem. It is left out to keep the scope of the project to one type of machine. The same method would be repeated for OR1 and the other subsystems in a complete analysis.</p>
+<p>The analysis continues in the document <i>Qualitative failure analysis: Screw compressors C1, C2</i>.</p>
+</body></html>

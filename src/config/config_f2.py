@@ -1,7 +1,7 @@
 """Parameters of failure mode F2: external helium / oil leakage at the shaft seal (C1, C2).
 
 The life of a seal is drawn from a Weibull distribution; its leak grows linearly with its age
-from the background loss to the failure level (Appendix A, F2). The health indicator H3 is the
+from the background loss to the failure level (Reliability analysis, F2). The health indicator H3 is the
 helium inventory loss rate, observed once a day. All values are assumptions for a synthetic
 system, in cost units and hours, unless a source is given.
 """
