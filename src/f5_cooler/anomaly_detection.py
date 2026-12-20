@@ -272,11 +272,11 @@ def example_figure(history, best, normal, path):
 
     # 1: H4 with and without the seasonal variation
     ax[0].plot(years, history["H4"][first:last], color="#1b5e20", lw=0.8, label="method 1: H4 as measured (daily mean);\ngoes up and down with the temperature of the cooling water over the year")
-    ax[0].plot(years, history["H4 without season"][first:last], color="#7b3294", lw=0.8, alpha=0.8,
+    ax[0].plot(years, history["H4 without seasonal variation"][first:last], color="#7b3294", lw=0.8, alpha=0.8,
                label="method 2: H4 minus the known seasonal variation;\nwhat is left rises only with the deposit")
     limit_line(ax[0], best["H4 threshold"]["limit"], f"dirt warning, method 1: H4 > {best['H4 threshold']['limit']:.1f} °C")
-    limit_line(ax[0], best["H4 without season"]["limit"], f"dirt warning, method 2: H4 without seasonal variation > "
-               f"{best['H4 without season']['limit']:.1f} °C", below=True,
+    limit_line(ax[0], best["H4 without seasonal variation"]["limit"], f"dirt warning, method 2: H4 without seasonal variation > "
+               f"{best['H4 without seasonal variation']['limit']:.1f} °C", below=True,
                color="#8f5a00", ls=":")
     ax[0].set_ylim(73, 105)
     ax[0].set_ylabel("H4 (°C)")
@@ -316,7 +316,7 @@ def example_figure(history, best, normal, path):
     ax[3].set_ylabel("difference (K)")
 
     # 5: first alarm of every method in every cycle
-    methods = ["H4 threshold", "H4 without season", "H5 threshold", "H5 EWMA", "H5 deviation EWMA"]
+    methods = ["H4 threshold", "H4 without seasonal variation", "H5 threshold", "H5 EWMA", "H5 deviation EWMA"]
     names = ["1  H4 threshold", "2  H4 without seasonal variation", "3  H5 threshold", "4  H5 EWMA", "5  H5 deviation EWMA"]
     for row, method in enumerate(methods):
         y = len(methods) - 1 - row
